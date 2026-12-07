@@ -1,0 +1,1 @@
+-- Seed de desenvolvimento. Preenchido na fase 1.
