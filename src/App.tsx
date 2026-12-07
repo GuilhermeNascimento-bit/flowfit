@@ -8,6 +8,8 @@ import CadastroPage from './features/recepcao/CadastroPage'
 import AlunoPage from './features/alunos/AlunoPage'
 import AlunosPage from './features/alunos/AlunosPage'
 import LinkAlunoPage from './features/aluno/LinkAlunoPage'
+import BiometriaPage from './features/catraca/BiometriaPage'
+import CatracaVirtualPage from './features/catraca/CatracaVirtualPage'
 import AuditoriaPage from './features/gerente/AuditoriaPage'
 import CatracaPage from './features/gerente/CatracaPage'
 import EquipePage from './features/gerente/EquipePage'
@@ -39,6 +41,8 @@ const router = createBrowserRouter([
           { path: 'painel', element: <PainelPage /> },
           { path: 'equipe', element: <EquipePage /> },
           { path: 'catraca', element: <CatracaPage /> },
+          { path: 'catraca-virtual', element: <CatracaVirtualPage /> },
+          { path: 'biometria', element: <BiometriaPage /> },
           { path: 'auditoria', element: <AuditoriaPage /> },
           { path: 'regras', element: <RegrasPage /> },
           { path: 'alunos', element: <AlunosPage /> },

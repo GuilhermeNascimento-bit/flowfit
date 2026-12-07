@@ -28,11 +28,16 @@ export const MENU: Record<Perfil, ItemMenu[]> = {
     { rota: '/equipe', rotulo: 'Equipe' },
     { rota: '/cadastro', rotulo: 'Cadastrar aluno' },
     { rota: '/catraca', rotulo: 'Catraca' },
+    { rota: '/catraca-virtual', rotulo: 'Catraca virtual' },
+    { rota: '/biometria', rotulo: 'Biometria' },
     { rota: '/auditoria', rotulo: 'Auditoria' },
     { rota: '/regras', rotulo: 'Regras' },
   ],
   personal: [{ rota: '/alunos', rotulo: 'Meus alunos' }],
-  recepcao: [{ rota: '/cadastro', rotulo: 'Cadastrar aluno' }],
+  recepcao: [
+    { rota: '/cadastro', rotulo: 'Cadastrar aluno' },
+    { rota: '/biometria', rotulo: 'Biometria' },
+  ],
 }
 
 export function podeAcessar(perfil: Perfil, rota: string) {

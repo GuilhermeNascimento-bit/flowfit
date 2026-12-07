@@ -161,6 +161,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"biometria_facial": {
+                  Row: {
+                    "academia_id": string,"aluno_id": string,"cadastrado_por": string,"consentimento_em": string,"consentimento_versao": string,"criado_em": string,"vetor": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academia_id": string,"aluno_id": string,"cadastrado_por": string,"consentimento_em": string,"consentimento_versao": string,"criado_em"?: string,"vetor": string
+                  }
+                  Update: {
+                    "academia_id"?: string,"aluno_id"?: string,"cadastrado_por"?: string,"consentimento_em"?: string,"consentimento_versao"?: string,"criado_em"?: string,"vetor"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "biometria_facial_aluno_id_academia_id_fkey"
+      columns: ["aluno_id","academia_id"]
+isOneToOne: false
+      referencedRelation: "aluno"
+      referencedColumns: ["id","academia_id"]
+    },{
+      foreignKeyName: "biometria_facial_cadastrado_por_fkey"
+      columns: ["cadastrado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"justificativa": {
                   Row: {
                     "academia_id": string,"acessos_no_periodo": number,"criado_em": string,"id": string,"motivo": Database["public"]['Enums']["motivo_justificativa"],"personal_id": string,"status": Database["public"]['Enums']["status_justificativa"],"texto": string | null,"treino_id": string
@@ -356,6 +382,12 @@ isOneToOne: false
 "_ler_data_hora":
 { Args: { "p": string }; Returns: string
                            },
+"_ler_vetor_face":
+{ Args: { "p": Json }; Returns: string
+                           },
+"_limiar_face":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "_notificar_gerentes":
 { Args: { "p_academia": string,"p_agora"?: string,"p_chave"?: string,"p_dados": Json,"p_tipo": string }; Returns: number
                            },
@@ -388,11 +420,17 @@ isOneToOne: false
 "cadastrar_aluno":
 { Args: { "p_aceitou_termo": boolean,"p_agora"?: string,"p_codigo_externo": string,"p_email": string,"p_nome": string,"p_pre_anamnese": Json,"p_telefone": string }; Returns: string
                            },
+"cadastrar_face":
+{ Args: { "p_aluno_id": string,"p_consentimento_versao": string,"p_vetor": Json }; Returns: undefined
+                           },
 "gerar_avisos":
 { Args: { "p_agora"?: string }; Returns: number
                            },
 "gerar_token_aluno":
 { Args: { "p_aluno_id": string }; Returns: string
+                           },
+"identificar_face":
+{ Args: { "p_agora"?: string,"p_vetor": Json }; Returns: Json
                            },
 "importar_acessos":
 { Args: { "p_linhas": Json }; Returns: Json
@@ -406,6 +444,11 @@ isOneToOne: false
 "listar_auditoria":
 { Args: { "p_entidade"?: string,"p_limite"?: number }; Returns: {
               "acao": string,"aluno_id": string,"aluno_nome": string,"criado_em": string,"detalhes": Json,"entidade": string,"id": number,"usuario_nome": string
+            }[]
+                           },
+"listar_faces":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "aluno_id": string,"consentimento_em": string
             }[]
                            },
 "meu_perfil":
@@ -430,6 +473,9 @@ isOneToOne: false
                            },
 "redistribuir_alunos":
 { Args: { "p_agora"?: string,"p_personal_id": string }; Returns: number
+                           },
+"remover_face":
+{ Args: { "p_aluno_id": string }; Returns: boolean
                            },
 "revogar_token_aluno":
 { Args: { "p_aluno_id": string }; Returns: undefined

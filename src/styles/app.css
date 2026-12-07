@@ -280,3 +280,62 @@
 
 /* Ao rolar até uma seção, o título não fica sob o cabeçalho fixo. */
 .ficha > .cartao, .ficha section { scroll-margin-top: 88px; }
+
+/* Câmera da biometria ----------------------------------------------------------------- */
+.camera {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--vidro-contorno), var(--sombra-3d);
+}
+/* Espelhado, como um espelho: mais natural para quem está na frente. */
+.camera video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.camera-moldura {
+  position: absolute;
+  border: 3px solid rgb(255 255 255 / 85%);
+  border-radius: 18px;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 18%);
+  transition: top 160ms linear, right 160ms linear, width 160ms linear, height 160ms linear, border-color 200ms;
+}
+.camera-moldura.sucesso { border-color: var(--anilha-verde); box-shadow: 0 0 0 9999px rgb(0 0 0 / 18%), 0 0 28px color-mix(in srgb, var(--anilha-verde) 70%, transparent); }
+.camera-moldura.perigo { border-color: var(--anilha-vermelha); box-shadow: 0 0 0 9999px rgb(0 0 0 / 18%), 0 0 28px color-mix(in srgb, var(--anilha-vermelha) 70%, transparent); }
+.camera-aviso { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #f5efee; background: rgb(0 0 0 / 55%); }
+
+/* Biometria: lista à esquerda, painel do rosto à direita (desktop). */
+.biometria { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 1100px) { .biometria { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); } .painel-rosto { position: sticky; top: 24px; } }
+.linha-bio { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; grid-template-columns: auto 1fr auto; }
+.linha-bio[aria-pressed='true'] { background: color-mix(in srgb, var(--cor-marca) 12%, transparent); }
+.avatar-bio {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--fonte-numeros); font-weight: 700; background: var(--cor-superficie-2); border: 1px solid var(--cor-borda);
+}
+.termo { margin: 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--cor-superficie-2) 72%, transparent); border: 1px solid var(--cor-borda); font-size: 0.9375rem; }
+
+/* Catraca virtual ---------------------------------------------------------------------- */
+.catraca-grade { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1100px) { .catraca-grade { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); } }
+.catraca-resultado {
+  --tom: var(--cor-texto-suave);
+  display: grid; justify-items: center; gap: 4px; text-align: center;
+  padding: 28px 20px; border-radius: 20px;
+  background: var(--vidro); border: 1px solid var(--vidro-borda);
+  box-shadow: 0 0 0 1px var(--vidro-contorno), var(--sombra-3d);
+  backdrop-filter: blur(var(--vidro-desfoque)); -webkit-backdrop-filter: blur(var(--vidro-desfoque));
+  transition: background 250ms, box-shadow 250ms;
+}
+.catraca-resultado strong { font-family: var(--fonte-numeros); font-size: 1.75rem; line-height: 1.1; }
+.catraca-icone {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 2rem; font-weight: 700; color: var(--tom);
+  border: 4px solid currentColor; margin-bottom: 6px;
+}
+.catraca-nome { font-size: 1.25rem; font-weight: 600; }
+.catraca-resultado.sucesso { --tom: var(--anilha-verde); background: color-mix(in srgb, var(--anilha-verde) 16%, var(--vidro)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--anilha-verde) 60%, transparent), 0 20px 50px -20px color-mix(in srgb, var(--anilha-verde) 70%, transparent); }
+.catraca-resultado.perigo { --tom: var(--anilha-vermelha); background: color-mix(in srgb, var(--anilha-vermelha) 14%, var(--vidro)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--anilha-vermelha) 60%, transparent), 0 20px 50px -20px color-mix(in srgb, var(--anilha-vermelha) 70%, transparent); }
+.catraca-resultado.sucesso .catraca-icone, .catraca-resultado.perigo .catraca-icone { animation: catraca-pulo 0.5s var(--mola) both; }
+@keyframes catraca-pulo { from { transform: scale(0.4); opacity: 0; } }
+.entrada { display: flex; justify-content: space-between; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .catraca-resultado .catraca-icone { animation: none; } .camera-moldura { transition: none; } }

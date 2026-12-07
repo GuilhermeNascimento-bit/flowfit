@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  // Arquivos estáticos (modelos do reconhecimento facial) também ficam dentro de src/.
+  publicDir: 'src/publico',
   test: {
     projects: [
       {

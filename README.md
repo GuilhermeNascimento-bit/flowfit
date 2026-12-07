@@ -78,8 +78,10 @@ Studio do banco: http://127.0.0.1:54323
 src/
   lib/           cliente Supabase, configuração, tipos gerados
   styles/        tema (custom properties, claro/escuro)
-  features/      telas por perfil (recepção, personal, gerente, aluno)
+  features/      telas por perfil (recepção, personal, gerente, aluno, catraca virtual)
   adapters/      integrações trocáveis (ex.: importação da catraca)
+  scripts/       copia os modelos do reconhecimento facial antes do dev/build
+  publico/       arquivos estáticos servidos pelo Vite (modelos ficam fora do git)
 supabase/
   migrations/    esquema, RLS e funções SQL versionados
   seed.sql       dados de demonstração (datas relativas a hoje)
@@ -95,6 +97,7 @@ docs/prints/     capturas de tela usadas neste README
 - Chaves ficam em `.env.local` (ignorado pelo git). O front usa só a anon key; a segurança vem do RLS.
 - Anamnese não tem policy de leitura: só sai pela RPC `ler_anamnese`, que grava auditoria.
 - Datas de teste (`p_agora`) só valem em sessão direta do `postgres`; pela API são ignoradas.
+- Biometria facial (catraca virtual, só demonstração): guarda só o vetor do rosto (128 números), nunca a foto. A tabela não tem grant nem policy; cadastro, exclusão e comparação só por RPC auditada, com consentimento específico (`biometria-v1`). A comparação é feita no banco (pgvector): a tela recebe só "é o aluno X" ou "não reconheci".
 
 ## Decisões técnicas
 
@@ -104,6 +107,7 @@ docs/prints/     capturas de tela usadas neste README
 - **Token do aluno guardado como hash.** O link carrega um token aleatório longo; o banco guarda só o `sha256`. Um vazamento da tabela não abre nenhum treino, e revogar marca `revogado_em` (com auditoria), o que derruba o link na hora. A página do aluno usa `referrer: no-referrer` para o token não vazar em links externos.
 - **Tempo injetável nos testes.** As funções aceitam `p_agora` para testar vencimentos sem esperar 60 dias, mas só honram o parâmetro na sessão do `postgres`. Pela API, vale sempre `now()`.
 - **Adaptadores nas bordas.** A catraca entra por `src/adapters/catraca` (hoje CSV) e as notificações por `notificar(...)` (hoje uma tabela). Trocar por API do EVO ou WhatsApp não mexe nas regras.
+- **Catraca virtual pelo mesmo caminho da catraca real.** Um rosto reconhecido grava em `acesso` (origem `catraca_virtual`), a mesma tabela da importação. A regra 4 (justificativa contestada) não sabe de onde veio a entrada, e há teste provando isso.
 - **Testes contra o Postgres real.** As regras são testadas em integração com o Supabase local (também no CI), não com mocks, porque o que importa é o comportamento do RLS e das transações.
 
 ## Apresentação (local)
@@ -148,7 +152,13 @@ Contas do seed (senha `senha123`): `gerente@demo.local`, `recepcao@demo.local`, 
 - **Catraca:** importe `supabase/demo/catraca-exemplo.csv`. O resumo mostra importados, duplicados, código sem aluno e linha inválida. Importe de novo: nada duplica.
 - **Auditoria:** quem leu a anamnese, quem salvou treino, quem trocou personal. Sem nenhum dado de saúde.
 
-**Fechamento.** As regras moram no banco (Postgres + RLS + funções), não no front: mesmo chamando a API direto, um personal não lê aluno de outro, ninguém forja datas e a anamnese só sai por uma função auditada. São 136 testes automatizados (`npm test` e `npm run test:db`).
+**7. Catraca virtual (2 min, opcional, precisa de webcam).**
+- Como *Recepção*, abra **Biometria**, escolha a **Joana Lima**, marque o consentimento e clique em **Capturar rosto** com você na frente da câmera.
+- Entre como *Gerente* e abra **Catraca virtual**: ao olhar para a câmera aparece "Acesso liberado · Joana Lima" e a entrada é gravada.
+- Mostre na **Auditoria** o cadastro e o reconhecimento (sem o vetor). Em **Biometria**, "Apagar rosto" exclui o vetor de vez.
+- Deixe claro o limite: é demonstração. Não há detecção de rosto vivo (uma foto engana a câmera); numa academia real o reconhecimento fica no hardware da catraca e chega pelo adaptador.
+
+**Fechamento.** As regras moram no banco (Postgres + RLS + funções), não no front: mesmo chamando a API direto, um personal não lê aluno de outro, ninguém forja datas e a anamnese só sai por uma função auditada. São 161 testes automatizados (`npm test` e `npm run test:db`).
 
 ### Se algo der errado
 
@@ -156,4 +166,5 @@ Contas do seed (senha `senha123`): `gerente@demo.local`, `recepcao@demo.local`, 
 |---|---|
 | "Sem conexão com o servidor" | Docker fechado ou Supabase parado: abra o Docker e rode `npm run db:start` |
 | Dados bagunçados de um ensaio | `npm run db:reset` |
+| Câmera não abre | Use Chrome ou Edge em `http://localhost:5173` e libere a câmera no cadeado da barra de endereço |
 | Login sem botões de demo | `VITE_MODO_DEMO=true` no `.env.local` e reinicie o `npm run dev` |

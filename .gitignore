@@ -31,3 +31,6 @@ dist-ssr
 # Supabase local
 supabase/.branches
 supabase/.temp
+
+# Modelos do reconhecimento facial (copiados de node_modules no dev/build)
+src/publico/modelos-rosto

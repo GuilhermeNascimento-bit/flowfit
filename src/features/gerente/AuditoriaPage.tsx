@@ -10,6 +10,7 @@ const ENTIDADES: Record<string, string> = {
   justificativa: 'Justificativa',
   aluno: 'Aluno',
   acesso: 'Catraca',
+  biometria: 'Biometria',
 }
 
 const ACOES: Record<string, string> = {
@@ -22,6 +23,9 @@ const ACOES: Record<string, string> = {
   importar: 'importou',
   gerar_token: 'gerou link de',
   revogar_token: 'revogou link de',
+  cadastrar: 'cadastrou',
+  remover: 'apagou',
+  reconhecer: 'reconheceu na catraca virtual',
 }
 
 const ROTULO_DETALHE: Record<string, string> = {
@@ -38,6 +42,7 @@ const ROTULO_DETALHE: Record<string, string> = {
   para: 'para',
   consentimento_versao: 'termo',
   personal_id: 'personal',
+  distancia: 'distância',
 }
 
 /** Detalhes legíveis. A auditoria nunca guarda conteúdo de saúde, só nomes de campos e metadados. */
