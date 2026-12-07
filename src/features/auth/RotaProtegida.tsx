@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import Carregando from '../../components/Carregando'
 import { podeAcessar, ROTA_INICIAL } from '../../lib/perfil'
 import { useSessao } from './sessao'
 
@@ -8,7 +9,7 @@ export default function RotaProtegida() {
   const location = useLocation()
 
   if (estado.status === 'carregando') {
-    return <main className="tela-centro texto-suave" aria-busy="true">Carregando…</main>
+    return <main className="tela-centro" aria-busy="true"><Carregando /></main>
   }
 
   if (estado.status === 'deslogado') {

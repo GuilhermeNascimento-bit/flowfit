@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router'
+import Anel from '../../components/Anel'
+import Carregando from '../../components/Carregando'
+import { marcarNavegacao } from '../../lib/efeitos'
 import { useUsuario } from '../auth/sessao'
-import { formatarData } from '../../lib/datas'
+import { descreverVencimento, formatarData } from '../../lib/datas'
 import { useCarregar } from '../../lib/useCarregar'
 import { carregarFicha } from './dados'
 import SecaoAnamnese from './SecaoAnamnese'
@@ -8,6 +11,7 @@ import SecaoLink from './SecaoLink'
 import SecaoPedidos from './SecaoPedidos'
 import SecaoResponsavel from './SecaoResponsavel'
 import SecaoTreino from './SecaoTreino'
+import { cicloTreino, statusTreino } from './status'
 
 /** Ficha do aluno. Personal responsável edita; gerente vê tudo e gera link. Quem decide de verdade são as RPCs. */
 export default function AlunoPage() {
@@ -17,7 +21,7 @@ export default function AlunoPage() {
 
   if (ficha.erro) return <p className="erro" role="alert">{ficha.erro}</p>
   if (!ficha.dados) {
-    if (ficha.carregando) return <p className="texto-suave" aria-busy="true">Carregando…</p>
+    if (ficha.carregando) return <Carregando texto="Carregando ficha…" />
     return (
       <div className="cartao pilha">
         <h1>Aluno não encontrado</h1>
@@ -30,12 +34,23 @@ export default function AlunoPage() {
   const { aluno, treinos, pedidos, anamnese, avisoDias } = ficha.dados
   const ehResponsavel = usuario.perfil === 'personal' && aluno.personalId === usuario.id
   const ehGerente = usuario.perfil === 'gerente'
+  const treinoAtivo = treinos.find((t) => t.ativo) ?? null
+  const ciclo = cicloTreino(treinoAtivo, statusTreino(treinoAtivo, avisoDias))
 
   return (
     <div className="pilha">
-      <Link to="/alunos" className="voltar">← Alunos</Link>
+      <Link to="/alunos" className="voltar" viewTransition onClick={() => marcarNavegacao('tras')}>← Alunos</Link>
       <header className="cartao ficha-topo">
-        <h1>{aluno.nome}</h1>
+        <div className="ficha-titulo">
+          {/* Mesmos nomes de transição da linha clicada na lista: o anel e o nome "voam" até aqui. */}
+          <span className="ficha-anel">
+            <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={56}
+              rotulo={treinoAtivo ? `Treino ${descreverVencimento(treinoAtivo.vence_em)}` : 'Sem treino'}>
+              {ciclo.diasRestantes ?? ''}
+            </Anel>
+          </span>
+          <h1 className="ficha-nome">{aluno.nome}</h1>
+        </div>
         <p className="texto-suave">
           cód. {aluno.codigo}
           {aluno.telefone && <> · <a href={`tel:${aluno.telefone}`}>{formatarTelefone(aluno.telefone)}</a></>}

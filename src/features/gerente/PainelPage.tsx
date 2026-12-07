@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import Anel from '../../components/Anel'
+import Carregando from '../../components/Carregando'
 import { descreverVencimento, formatarDiaExtenso } from '../../lib/datas'
+import { abrirAluno, ordem } from '../../lib/efeitos'
 import { useCarregar } from '../../lib/useCarregar'
+import { Contagem } from '../../lib/useContagem'
 import Avisos from '../alunos/Avisos'
 import { cicloTreino } from '../alunos/status'
 import { useUsuario } from '../auth/sessao'
@@ -28,7 +31,7 @@ export default function PainelPage() {
   }, [painel.dados])
 
   if (painel.erro) return <p className="erro" role="alert">{painel.erro}</p>
-  if (!painel.dados || !calculo) return <p className="texto-suave" aria-busy="true">Carregando painel…</p>
+  if (!painel.dados || !calculo) return <Carregando texto="Carregando painel…" />
 
   const { pendencias: p, carga, personais, nomes } = calculo
   const comPersonal = (a: AlunoComStatus) => a.personalNome ?? 'Sem personal'
@@ -53,17 +56,18 @@ export default function PainelPage() {
 
       <section className="fila" aria-label="Pendências">
         {grupos.length === 0 && <p className="vazio">Nada pendente. Todos os alunos estão em dia.</p>}
-        {grupos.map((g) => (
-          <section key={g.id} id={g.id} className="fila-grupo" aria-labelledby={`titulo-${g.id}`}>
+        {grupos.map((g, gi) => (
+          <section key={g.id} id={g.id} className="fila-grupo" style={ordem(gi, '--g')} aria-labelledby={`titulo-${g.id}`}>
             <h2 id={`titulo-${g.id}`}>
-              {g.titulo} <span className="numero texto-suave">{g.alunos.length}</span>
+              {g.titulo} <span className="numero texto-suave"><Contagem valor={g.alunos.length} /></span>
             </h2>
             <ul className="linhas-alunos">
-              {g.alunos.map((a) => {
+              {g.alunos.map((a, i) => {
                 const ciclo = cicloTreino(a.treino, a.statusTreino)
                 return (
-                  <li key={a.id}>
-                    <Link to={`/alunos/${a.id}`} className="linha-aluno">
+                  <li key={a.id} style={ordem(i)}>
+                    <Link to={`/alunos/${a.id}`} className="linha-aluno brilho" viewTransition
+                      onClick={(e) => abrirAluno(e.currentTarget)}>
                       <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={36}
                         rotulo={a.treino ? `Treino ${descreverVencimento(a.treino.vence_em)}` : 'Sem treino'}>
                         {ciclo.diasRestantes ?? ''}
@@ -93,11 +97,11 @@ export default function PainelPage() {
             <Link to="/equipe" className="link-discreto">Gerenciar</Link>
           </div>
           <ul className="linhas-carga">
-            {personais.map((u) => {
+            {personais.map((u, i) => {
               const c = carga.get(u.id) ?? { alunos: 0, vencidos: 0, anamnesesAtrasadas: 0 }
               const problemas = c.vencidos + c.anamnesesAtrasadas
               return (
-                <li key={u.id}>
+                <li key={u.id} style={ordem(i)}>
                   <span className="carga-nome">
                     {u.nome}
                     {!u.disponivel && <span className="texto-suave"> (indisponível)</span>}
@@ -105,7 +109,7 @@ export default function PainelPage() {
                   <span className="carga-barra" aria-hidden="true">
                     <span style={{ width: `${(c.alunos / maiorCarga) * 100}%` }} />
                   </span>
-                  <span className="carga-numero numero">{c.alunos}</span>
+                  <span className="carga-numero numero"><Contagem valor={c.alunos} /></span>
                   {problemas > 0 && (
                     <span className="carga-problemas texto-perigo">
                       {[c.vencidos > 0 && `${c.vencidos} vencido${c.vencidos > 1 ? 's' : ''}`,
@@ -117,7 +121,7 @@ export default function PainelPage() {
               )
             })}
           </ul>
-          <p className="texto-suave carga-total">{painel.dados.alunos.length} alunos ativos</p>
+          <p className="texto-suave carga-total"><Contagem valor={painel.dados.alunos.length} /> alunos ativos</p>
         </section>
       </aside>
     </div>

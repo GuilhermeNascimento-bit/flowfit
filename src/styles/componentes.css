@@ -106,7 +106,7 @@ a { color: var(--cor-info); text-underline-offset: 2px; }
     color: var(--cor-texto);
     text-decoration: none;
   }
-  .menu a.active { background: var(--cor-superficie-2); font-weight: 600; }
+  .menu a.active { font-weight: 600; }
 }
 
 /* Gerente no desktop: barra lateral escura. */
@@ -136,7 +136,7 @@ a { color: var(--cor-info); text-underline-offset: 2px; }
     font-weight: 500;
   }
   .com-lateral .menu a:hover { color: var(--cor-lateral-ativo); background: rgb(255 255 255 / 6%); }
-  .com-lateral .menu a.active { color: var(--cor-lateral-ativo); background: rgb(255 255 255 / 11%); font-weight: 600; }
+  .com-lateral .menu a.active { color: var(--cor-lateral-ativo); font-weight: 600; }
   .com-lateral .topo-usuario {
     margin: 0;
     justify-content: space-between;
@@ -440,6 +440,8 @@ a.linha-aviso:hover span { text-decoration: underline; text-underline-offset: 2p
 
 .voltar { text-decoration: none; font-size: 0.875rem; }
 .ficha-topo p { margin: var(--espaco-1) 0 0; }
+.ficha-titulo { display: flex; align-items: center; gap: 14px; }
+.ficha-titulo h1 { min-width: 0; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
 a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 

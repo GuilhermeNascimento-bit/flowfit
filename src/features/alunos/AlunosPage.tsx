@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Anel from '../../components/Anel'
+import Carregando from '../../components/Carregando'
 import Etiqueta from '../../components/Etiqueta'
 import { descreverVencimento } from '../../lib/datas'
+import { abrirAluno, ordem } from '../../lib/efeitos'
+import { Contagem } from '../../lib/useContagem'
 import { useCarregar } from '../../lib/useCarregar'
 import { useUsuario } from '../auth/sessao'
 import Avisos from './Avisos'
@@ -31,7 +34,7 @@ export default function AlunosPage() {
     <div className="pilha">
       <div className="titulo-pagina">
         <h1>{ehGerente ? 'Alunos' : 'Meus alunos'}</h1>
-        {lista.dados && <span className="titulo-contagem numero">{lista.dados.alunos.length}</span>}
+        {lista.dados && <span className="titulo-contagem numero"><Contagem valor={lista.dados.alunos.length} /></span>}
       </div>
 
       {!ehGerente && <Avisos usuarioId={usuario.id} nomes={nomes} />}
@@ -46,8 +49,8 @@ export default function AlunosPage() {
             <p className="vazio">{busca ? `Ninguém com “${busca.trim()}”.` : 'Nenhum aluno ativo.'}</p>
           ) : (
             <ul className="linhas-alunos">
-              {ordenados.map((a) => (
-                <li key={a.id}>
+              {ordenados.map((a, i) => (
+                <li key={a.id} style={ordem(i)}>
                   <LinhaAluno aluno={a} status={a.statusTreino} mostrarPersonal={ehGerente} />
                 </li>
               ))}
@@ -56,7 +59,7 @@ export default function AlunosPage() {
         </>
       )}
 
-      {lista.carregando && <p className="texto-suave" aria-busy="true">Carregando alunos…</p>}
+      {lista.carregando && <Carregando texto="Carregando alunos…" />}
     </div>
   )
 }
@@ -71,7 +74,8 @@ function LinhaAluno({ aluno, status, mostrarPersonal }: {
   const vencimento = aluno.treino ? `Treino ${descreverVencimento(aluno.treino.vence_em)}` : 'Ainda sem treino'
 
   return (
-    <Link to={`/alunos/${aluno.id}`} className="linha-aluno">
+    <Link to={`/alunos/${aluno.id}`} className="linha-aluno brilho" viewTransition
+      onClick={(e) => abrirAluno(e.currentTarget)}>
       <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={40} rotulo={vencimento}>
         {ciclo.diasRestantes ?? ''}
       </Anel>

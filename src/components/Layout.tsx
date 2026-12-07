@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useSessao, useUsuario } from '../features/auth/sessao'
 import { MENU, NOME_PERFIL } from '../lib/perfil'
+import { marcarNavegacao, ordem, trocarComCirculo } from '../lib/efeitos'
 import { aplicarTema, lerTema, proximoTema, ROTULO_TEMA } from '../lib/tema'
 import Marca from './Marca'
 
@@ -16,13 +17,19 @@ export default function Layout() {
   const [tema, setTema] = useState(lerTema)
   const [menuAberto, setMenuAberto] = useState(false)
   const botaoMenu = useRef<HTMLButtonElement>(null)
+  const botaoTemaRef = useRef<HTMLButtonElement>(null)
   const itens = MENU[usuario.perfil]
   const comLateral = itens.length > 1
 
+  // O tema novo se abre num círculo a partir do botão.
+  // O próximo tema é calculado na hora de aplicar (não no clique): com dois cliques rápidos,
+  // o segundo ainda veria o tema antigo e repetiria a mesma troca.
   function trocarTema() {
-    const novo = proximoTema(tema)
-    aplicarTema(novo)
-    setTema(novo)
+    trocarComCirculo(botaoTemaRef.current, () => {
+      const novo = proximoTema(lerTema())
+      aplicarTema(novo)
+      setTema(novo)
+    })
   }
 
   // Esc fecha o menu do celular e devolve o foco ao botão que o abriu.
@@ -34,7 +41,7 @@ export default function Layout() {
   }
 
   const botaoTema = (
-    <button className="botao fantasma botao-icone" onClick={trocarTema} title={ROTULO_TEMA[tema]} aria-label={ROTULO_TEMA[tema]}>
+    <button ref={botaoTemaRef} className="botao fantasma botao-icone" onClick={trocarTema} title={ROTULO_TEMA[tema]} aria-label={ROTULO_TEMA[tema]}>
       <IconeTema tema={tema} />
     </button>
   )
@@ -57,8 +64,17 @@ export default function Layout() {
 
         {comLateral && (
           <nav id="menu-principal" className={menuAberto ? 'menu aberto' : 'menu'} aria-label="Principal">
-            {itens.map((item) => (
-              <NavLink key={item.rota} to={item.rota} onClick={() => setMenuAberto(false)}>{item.rotulo}</NavLink>
+            {itens.map((item, i) => (
+              <NavLink key={item.rota} to={item.rota} viewTransition style={ordem(i)}
+                onClick={() => { setMenuAberto(false); marcarNavegacao('lado') }}>
+                {({ isActive }) => (
+                  <>
+                    {/* Só o destaque desliza entre os itens; o texto fica parado (receita "sliding indicator"). */}
+                    {isActive && <span className="menu-indicador" aria-hidden="true" />}
+                    <span className="menu-rotulo">{item.rotulo}</span>
+                  </>
+                )}
+              </NavLink>
             ))}
           </nav>
         )}

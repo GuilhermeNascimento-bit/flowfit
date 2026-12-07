@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import Carregando from '../../components/Carregando'
 import Marca from '../../components/Marca'
+import { ordem } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
 import { useSessao } from './sessao'
 
@@ -32,7 +34,7 @@ export default function LoginPage() {
     setEnviando(true)
     try {
       await entrar(emailLogin, senhaLogin)
-      navigate(destino, { replace: true })
+      navigate(destino, { replace: true, viewTransition: true })
     } catch (e) {
       setErro(mensagemDeErro(e))
     } finally {
@@ -48,10 +50,10 @@ export default function LoginPage() {
   return (
     <main className="tela-login">
       <div className="login">
-        <Marca tamanho={28} />
-        <h1>Entrar</h1>
+        <div style={ordem(0)}><Marca tamanho={28} /></div>
+        <h1 style={ordem(1)}>Entrar</h1>
 
-        <form onSubmit={aoEnviar} className="pilha">
+        <form onSubmit={aoEnviar} className="pilha" style={ordem(2)}>
           <label className="campo">
             <span>E-mail</span>
             <input type="email" autoComplete="email" required value={email}
@@ -64,16 +66,16 @@ export default function LoginPage() {
           </label>
           {erro && <p className="erro" role="alert">{erro}</p>}
           <button className="botao primario" disabled={enviando}>
-            {enviando ? 'Entrando…' : 'Entrar'}
+            {enviando ? <Carregando texto="Entrando…" compacto /> : 'Entrar'}
           </button>
         </form>
 
         {MODO_DEMO && (
-          <section className="demo" aria-labelledby="titulo-demo">
+          <section className="demo" aria-labelledby="titulo-demo" style={ordem(3)}>
             <h2 id="titulo-demo">Contas de demonstração</h2>
             <ul className="contas-demo">
-              {CONTAS_DEMO.map((c) => (
-                <li key={c.email}>
+              {CONTAS_DEMO.map((c, i) => (
+                <li key={c.email} style={ordem(i)}>
                   <button type="button" className="conta-demo" disabled={enviando}
                     onClick={() => void fazerLogin(c.email, SENHA_DEMO)}>
                     <span className="conta-demo-perfil">{c.rotulo}</span>
