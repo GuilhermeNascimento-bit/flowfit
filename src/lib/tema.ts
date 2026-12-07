@@ -1,4 +1,4 @@
-// Tema: 'sistema' segue o sistema operacional; 'claro'/'escuro' forçam.
+// Tema: 'sistema' segue o sistema operacional; 'claro'/'escuro' forçam. Sem escolha salva, escuro.
 export type Tema = 'sistema' | 'claro' | 'escuro'
 
 const CHAVE = 'flowfit:tema'
@@ -12,7 +12,7 @@ export const ROTULO_TEMA: Record<Tema, string> = {
 
 export function lerTema(): Tema {
   const salvo = localStorage.getItem(CHAVE)
-  return ORDEM.includes(salvo as Tema) ? (salvo as Tema) : 'sistema'
+  return ORDEM.includes(salvo as Tema) ? (salvo as Tema) : 'escuro'
 }
 
 export function aplicarTema(tema: Tema) {

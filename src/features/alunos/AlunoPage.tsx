@@ -40,7 +40,7 @@ export default function AlunoPage() {
   return (
     <div className="pilha">
       <Link to="/alunos" className="voltar" viewTransition onClick={() => marcarNavegacao('tras')}>← Alunos</Link>
-      <header className="cartao ficha-topo">
+      <header className="cartao ficha-topo inclina">
         <div className="ficha-titulo">
           {/* Mesmos nomes de transição da linha clicada na lista: o anel e o nome "voam" até aqui. */}
           <span className="ficha-anel">

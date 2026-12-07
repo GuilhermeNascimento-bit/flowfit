@@ -82,18 +82,54 @@ export function celebrarEm(el: Element | null) {
 }
 
 /**
- * Luz que segue o ponteiro: elementos com a classe .brilho recebem --mx/--my
- * (posição do ponteiro dentro deles). O CSS desenha o brilho. Um só ouvinte para a página toda.
+ * Um só ouvinte de ponteiro para a página toda:
+ * - .brilho recebe --mx/--my (px dentro do elemento): luz que segue o ponteiro;
+ * - .inclina recebe --rx/--ry (-1 a 1): inclinação 3D em direção ao ponteiro;
+ * - o <html> recebe --px/--py (-1 a 1 na tela): o cenário de fundo se desloca (paralaxe).
+ * Ao sair de um elemento .inclina, ele volta reto.
  */
 export function ligarBrilho() {
   if (semMovimento() || !matchMedia('(hover: hover)').matches) return
+  const raiz = document.documentElement
+  let quadro = 0
+  let ultimo: PointerEvent | null = null
+  let inclinadoAntes: HTMLElement | null = null
+
+  const aplicar = () => {
+    quadro = 0
+    const e = ultimo
+    if (!e) return
+    raiz.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3))
+    raiz.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3))
+    const alvo = e.target as Element | null
+    const brilho = alvo?.closest?.<HTMLElement>('.brilho, .cartao')
+    if (brilho) {
+      const r = brilho.getBoundingClientRect()
+      brilho.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      brilho.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    const inclina = alvo?.closest?.<HTMLElement>('.inclina, .linha-aluno, .cartao') ?? null
+    if (inclinadoAntes && inclinadoAntes !== inclina) {
+      inclinadoAntes.style.removeProperty('--rx')
+      inclinadoAntes.style.removeProperty('--ry')
+    }
+    if (inclina) {
+      const r = inclina.getBoundingClientRect()
+      inclina.style.setProperty('--rx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
+      inclina.style.setProperty('--ry', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
+    }
+    inclinadoAntes = inclina
+  }
+
   document.addEventListener('pointermove', (e) => {
-    const alvo = (e.target as Element | null)?.closest?.<HTMLElement>('.brilho')
-    if (!alvo) return
-    const r = alvo.getBoundingClientRect()
-    alvo.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    alvo.style.setProperty('--my', `${e.clientY - r.top}px`)
+    ultimo = e
+    if (!quadro) quadro = requestAnimationFrame(aplicar)
   }, { passive: true })
+  document.addEventListener('pointerleave', () => {
+    inclinadoAntes?.style.removeProperty('--rx')
+    inclinadoAntes?.style.removeProperty('--ry')
+    inclinadoAntes = null
+  })
 }
 
 // Transições de tela (padrões da skill react-view-transitions) -----------------------------

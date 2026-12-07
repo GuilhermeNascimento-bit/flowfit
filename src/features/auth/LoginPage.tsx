@@ -49,7 +49,7 @@ export default function LoginPage() {
 
   return (
     <main className="tela-login">
-      <div className="login">
+      <div className="login inclina">
         <div style={ordem(0)}><Marca tamanho={28} /></div>
         <h1 style={ordem(1)}>Entrar</h1>
 

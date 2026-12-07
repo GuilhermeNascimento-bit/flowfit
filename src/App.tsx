@@ -1,4 +1,5 @@
 import { createBrowserRouter, Link, RouterProvider } from 'react-router'
+import Cenario from './components/Cenario'
 import Layout from './components/Layout'
 import LoginPage from './features/auth/LoginPage'
 import RotaProtegida from './features/auth/RotaProtegida'
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <SessaoProvider>
+      <Cenario />
       <RouterProvider router={router} />
     </SessaoProvider>
   )

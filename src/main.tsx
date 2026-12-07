@@ -13,6 +13,7 @@ import '@fontsource/barlow-condensed/700.css'
 import './styles/tema.css'
 import './styles/componentes.css'
 import './styles/efeitos.css'
+import './styles/vidro.css'
 
 // Aplica o tema salvo antes do primeiro render (evita piscar).
 aplicarTema(lerTema())
