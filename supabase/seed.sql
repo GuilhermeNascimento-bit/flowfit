@@ -76,8 +76,8 @@ insert into public.aluno (id, academia_id, codigo_externo, nome, consentimento_e
 -- Anamneses -----------------------------------------------------------------
 insert into public.anamnese (aluno_id, academia_id, pre_anamnese, dados, prazo_em, concluida_em, concluida_por, criado_em)
 select a.id, a.academia_id,
-       '{"objetivo": "hipertrofia", "lesoes": "nenhuma"}'::jsonb,
-       case when x.concluida then '{"pressao": "12x8", "frequencia_semanal": 4}'::jsonb end,
+       '{"objetivo": "hipertrofia", "experiencia": "iniciante", "dores_lesoes": "nenhuma"}'::jsonb,
+       case when x.concluida then '{"pressao_arterial": "12x8", "frequencia_semanal": "4", "liberacao_medica": "sim"}'::jsonb end,
        a.criado_em + interval '7 days',
        case when x.concluida then a.criado_em + interval '3 days' end,
        case when x.concluida then a.personal_id end,
@@ -99,26 +99,26 @@ join (values
 insert into public.treino (id, aluno_id, academia_id, personal_id, conteudo, inicio_em, vence_em, ativo, encerrado_em, criado_em) values
   -- Joana: vence em 3 dias => janela de aviso
   ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1',
-   '{"exercicios": [{"nome": "Agachamento livre", "series": 4, "repeticoes": "10"}, {"nome": "Supino reto", "series": 4, "repeticoes": "8"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Agachamento livre", "series": "4", "repeticoes": "10", "carga": "40kg", "descanso": "90s"}, {"nome": "Leg press 45", "series": "3", "repeticoes": "12", "carga": "120kg", "descanso": "60s"}, {"nome": "Cadeira extensora", "series": "3", "repeticoes": "15", "descanso": "45s"}]}, {"nome": "B", "exercicios": [{"nome": "Supino reto", "series": "4", "repeticoes": "8", "carga": "30kg", "descanso": "90s"}, {"nome": "Remada baixa", "series": "3", "repeticoes": "12", "descanso": "60s"}, {"nome": "Desenvolvimento com halteres", "series": "3", "repeticoes": "10", "carga": "10kg", "descanso": "60s", "observacao": "Cotovelos levemente à frente"}]}], "observacoes": "Aquecer 10 min na esteira antes."}',
    now() - interval '57 days', now() + interval '3 days', true, null, now() - interval '57 days'),
   -- Marcos: VENCIDO há 5 dias, justificou "não encontrei o aluno" mas o aluno passou na catraca => CONTESTADA
   ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1',
-   '{"exercicios": [{"nome": "Leg press", "series": 3, "repeticoes": "12"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Leg press", "series": "3", "repeticoes": "12", "descanso": "60s"}, {"nome": "Mesa flexora", "series": "3", "repeticoes": "12", "descanso": "60s"}]}], "observacoes": ""}',
    now() - interval '65 days', now() - interval '5 days', true, null, now() - interval '65 days'),
   -- Diego: histórico + treino atual em dia
   ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2',
-   '{"exercicios": [{"nome": "Remada baixa", "series": 3, "repeticoes": "12"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Remada baixa", "series": "3", "repeticoes": "12", "descanso": "60s"}]}], "observacoes": ""}',
    now() - interval '72 days', now() - interval '12 days', false, now() - interval '12 days', now() - interval '72 days'),
   ('30000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2',
-   '{"exercicios": [{"nome": "Remada curvada", "series": 4, "repeticoes": "10"}, {"nome": "Puxada frontal", "series": 3, "repeticoes": "12"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Remada curvada", "series": "4", "repeticoes": "10", "carga": "25kg", "descanso": "75s"}, {"nome": "Puxada frontal", "series": "3", "repeticoes": "12", "descanso": "60s"}]}, {"nome": "B", "exercicios": [{"nome": "Agachamento búlgaro", "series": "3", "repeticoes": "10", "descanso": "60s", "observacao": "Cada perna"}]}], "observacoes": ""}',
    now() - interval '12 days', now() + interval '48 days', true, null, now() - interval '12 days'),
   -- Lucas: em dia
   ('30000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2',
-   '{"exercicios": [{"nome": "Esteira", "series": 1, "repeticoes": "20 min"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Esteira", "series": "", "repeticoes": "20 min", "descanso": ""}, {"nome": "Prancha", "series": "3", "repeticoes": "30s", "descanso": "30s"}]}], "observacoes": ""}',
    now() - interval '15 days', now() + interval '45 days', true, null, now() - interval '15 days'),
   -- Renata: VENCIDO há 2 dias, sem justificativa (personal de férias)
   ('30000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b3',
-   '{"exercicios": [{"nome": "Bicicleta", "series": 1, "repeticoes": "30 min"}]}',
+   '{"divisoes": [{"nome": "A", "exercicios": [{"nome": "Bicicleta", "series": "", "repeticoes": "30 min", "descanso": ""}]}], "observacoes": ""}',
    now() - interval '62 days', now() - interval '2 days', true, null, now() - interval '62 days');
 
 -- Catraca: Marcos passou 2x depois do vencimento.
@@ -130,6 +130,13 @@ insert into public.acesso (academia_id, aluno_id, data_hora) values
 insert into public.justificativa (treino_id, academia_id, personal_id, motivo, texto, status, acessos_no_periodo, criado_em) values
   ('30000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1',
    'nao_encontrei_aluno', null, 'contestada', 2, now() - interval '1 hour');
+
+-- Joana pediu ajuste pelo link.
+insert into public.pedido_ajuste (aluno_id, academia_id, treino_id, mensagem, criado_em) values
+  ('10000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
+   'O agachamento está incomodando o joelho esquerdo. Dá para trocar?', now() - interval '3 hours');
+select public.notificar('a0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1', null, 'pedido_ajuste',
+  '{"aluno_id": "10000000-0000-0000-0000-000000000001", "aluno_nome": "Joana Lima"}', 'pedido_ajuste:seed-joana');
 
 -- Avisos que o pg_cron teria gerado.
 select public.gerar_avisos();

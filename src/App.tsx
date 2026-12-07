@@ -5,6 +5,8 @@ import LoginPage from './features/auth/LoginPage'
 import RotaProtegida from './features/auth/RotaProtegida'
 import { SessaoProvider } from './features/auth/SessaoProvider'
 import CadastroPage from './features/recepcao/CadastroPage'
+import AlunoPage from './features/alunos/AlunoPage'
+import AlunosPage from './features/alunos/AlunosPage'
 
 function NaoEncontrada() {
   return (
@@ -29,7 +31,8 @@ const router = createBrowserRouter([
         element: <Layout />,
         children: [
           { path: 'painel', element: <EmConstrucao titulo="Painel da equipe" fase={5} /> },
-          { path: 'alunos', element: <EmConstrucao titulo="Alunos" fase={4} /> },
+          { path: 'alunos', element: <AlunosPage /> },
+          { path: 'alunos/:id', element: <AlunoPage /> },
           { path: 'cadastro', element: <CadastroPage /> },
         ],
       },
