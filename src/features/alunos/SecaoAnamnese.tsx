@@ -75,9 +75,9 @@ export default function SecaoAnamnese({ alunoId, status, prazoEm, podeEditar, ao
   }
 
   return (
-    <section className="cartao pilha" aria-labelledby="titulo-anamnese">
+    <section id="secao-anamnese" className="cartao pilha" aria-labelledby="titulo-anamnese">
       <div className="secao-topo">
-        <h2 id="titulo-anamnese">Anamnese</h2>
+        <h2 id="titulo-anamnese" tabIndex={-1}>Anamnese</h2>
         <Etiqueta tom={rotulo.tom}>{rotulo.texto}</Etiqueta>
       </div>
       {status !== 'concluida' && prazoEm && (

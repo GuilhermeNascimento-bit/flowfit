@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import BarraCiclo from '../../components/BarraCiclo'
 import Etiqueta from '../../components/Etiqueta'
 import { descreverVencimento, formatarData } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
@@ -6,8 +7,9 @@ import { supabase } from '../../lib/supabase'
 import type { Database } from '../../lib/database.types'
 import type { TreinoCompleto } from './dados'
 import EditorTreino from './EditorTreino'
-import { ROTULO_MOTIVO, ROTULO_TREINO, statusTreino, type Motivo } from './status'
+import { cicloTreino, ROTULO_MOTIVO, ROTULO_TREINO, statusTreino, type Motivo } from './status'
 import { lerTreino, totalExercicios, treinoVazio, type ConteudoTreino } from './treino'
+import TreinoDivisoes from './TreinoDivisoes'
 import VisualTreino from './VisualTreino'
 
 interface Props {
@@ -39,9 +41,19 @@ export default function SecaoTreino({ alunoId, treinos, avisoDias, podeEditar, a
     aoMudar()
   }
 
+  // Abre o editor e leva a tela até ele (no celular o botão pode estar longe do topo da seção).
+  function abrirEditor(m: Exclude<Modo, null>) {
+    setModo(m)
+    requestAnimationFrame(() => {
+      const secao = document.getElementById('secao-treino')
+      secao?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+      secao?.querySelector<HTMLElement>('.exercicio-nome input')?.focus({ preventScroll: true })
+    })
+  }
+
   if (modo) {
     return (
-      <section className="cartao">
+      <section id="secao-treino" className="cartao">
         <EditorTreino
           inicial={conteudoAtivo && conteudoAtivo.divisoes.length > 0 ? conteudoAtivo : treinoVazio()}
           titulo={modo === 'corrigir' ? 'Corrigir treino atual' : ativo ? 'Renovar treino (novo ciclo)' : 'Montar primeiro treino'}
@@ -57,36 +69,39 @@ export default function SecaoTreino({ alunoId, treinos, avisoDias, podeEditar, a
   }
 
   return (
-    <section className="cartao pilha" aria-labelledby="titulo-treino">
+    <section id="secao-treino" className="cartao pilha" aria-labelledby="titulo-treino">
       <div className="secao-topo">
-        <h2 id="titulo-treino">Treino</h2>
+        <h2 id="titulo-treino" tabIndex={-1}>Treino</h2>
         <Etiqueta tom={rotulo.tom}>{rotulo.texto}</Etiqueta>
       </div>
 
       {ativo && conteudoAtivo ? (
         <>
-          <p className="texto-suave">
-            Início {formatarData(ativo.inicio_em)} · vence {formatarData(ativo.vence_em)} ({descreverVencimento(ativo.vence_em)})
-            · {totalExercicios(conteudoAtivo)} exercícios
-          </p>
+          <div className="treino-resumo">
+            <BarraCiclo ciclo={cicloTreino(ativo, status)} />
+            <p className="texto-suave">
+              Início {formatarData(ativo.inicio_em)} · vence {formatarData(ativo.vence_em)} ({descreverVencimento(ativo.vence_em)})
+              · {totalExercicios(conteudoAtivo)} exercícios
+            </p>
+          </div>
 
           {(status === 'vencido' || status === 'justificado' || status === 'contestado') && (
             <Justificativa treino={ativo} podeJustificar={podeEditar && status === 'vencido'} aoMudar={aoMudar} />
           )}
 
-          <VisualTreino treino={conteudoAtivo} />
+          <TreinoDivisoes treino={conteudoAtivo} />
 
           {podeEditar && (
             <div className="acoes">
-              <button className="botao primario" onClick={() => setModo('renovar')}>Renovar treino</button>
-              <button className="botao secundario" onClick={() => setModo('corrigir')}>Corrigir</button>
+              <button className="botao primario" onClick={() => abrirEditor('renovar')}>Renovar treino</button>
+              <button className="botao secundario" onClick={() => abrirEditor('corrigir')}>Corrigir</button>
             </div>
           )}
         </>
       ) : (
         <>
           <p className="texto-suave">Este aluno ainda não tem treino.</p>
-          {podeEditar && <button className="botao primario" onClick={() => setModo('renovar')}>Montar primeiro treino</button>}
+          {podeEditar && <button className="botao primario" onClick={() => abrirEditor('renovar')}>Montar primeiro treino</button>}
         </>
       )}
 

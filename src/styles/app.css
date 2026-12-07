@@ -154,7 +154,7 @@
 .divisao-titulo { margin: 0; font-size: 1rem; }
 
 .exercicios-app { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.exercicio { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px; border-radius: 16px; animation: linha-entrar 0.45s var(--saida) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.exercicio { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--cor-superficie-2) 72%, transparent); border: 1px solid var(--cor-borda); animation: linha-entrar 0.45s var(--saida) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .exercicio-numero {
   width: 34px;
   height: 34px;
@@ -172,6 +172,111 @@
 .avisos-aluno li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; font-size: 0.9375rem; }
 .avisos-aluno time { white-space: nowrap; font-size: 0.8125rem; }
 
+.observacoes { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--cor-superficie-2) 72%, transparent); border: 1px solid var(--cor-borda); }
+
+/* Ficha do aluno ------------------------------------------------------------------------ */
+.ficha .ficha-topo { padding: 18px; border-radius: 18px; display: grid; gap: 14px; }
+.ficha .ficha-titulo { align-items: center; gap: 16px; }
+.ficha-anel .anel-centro { font-family: var(--fonte-numeros); font-size: 1.5rem; font-weight: 700; }
+.ficha-identidade { min-width: 0; }
+.ficha-identidade .ficha-nome { font-family: var(--fonte-numeros); font-size: 1.75rem; line-height: 1.1; margin: 0; }
+.ficha-identidade p { margin: 2px 0 0; font-size: 0.875rem; }
+.acoes-rapidas { display: flex; gap: 8px; flex-wrap: wrap; }
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda-campo);
+  color: var(--cor-texto);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: background 150ms, border-color 150ms;
+}
+.pilula:hover { border-color: var(--cor-marca); background: color-mix(in srgb, var(--cor-marca) 12%, transparent); }
+
+.resumo-ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bloco-resumo {
+  --tom: var(--cor-texto-suave);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  min-height: 76px;
+  text-align: left;
+  font: inherit;
+  color: var(--cor-texto);
+  cursor: pointer;
+  border-radius: 14px;
+  border: 1px solid var(--vidro-borda);
+  background: var(--vidro);
+  box-shadow: 0 0 0 1px var(--vidro-contorno), var(--sombra-3d);
+  backdrop-filter: blur(var(--vidro-desfoque));
+  -webkit-backdrop-filter: blur(var(--vidro-desfoque));
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms var(--mola);
+}
+.bloco-resumo::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--tom-barra, var(--cor-borda-campo)); }
+.bloco-resumo.perigo { --tom: var(--cor-perigo); --tom-barra: var(--anilha-vermelha); }
+.bloco-resumo.alerta { --tom: var(--cor-alerta); --tom-barra: var(--anilha-amarela); }
+.bloco-resumo.sucesso { --tom: var(--cor-sucesso); --tom-barra: var(--anilha-verde); }
+.bloco-resumo.info { --tom: var(--cor-info); --tom-barra: var(--anilha-azul); }
+.bloco-resumo:active { transform: scale(0.97); }
+.bloco-rotulo { font-size: 0.75rem; color: var(--cor-texto-suave); }
+.bloco-valor { font-family: var(--fonte-numeros); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; }
+.bloco-detalhe { font-size: 0.75rem; color: var(--tom); }
+.ficha h2[tabindex='-1']:focus { outline: none; }
+.ficha .cartao { border-radius: 18px; }
+.ficha .cartao h2 { font-size: 1.125rem; }
+.treino-resumo { display: grid; gap: 6px; }
+.treino-resumo p { margin: 0; font-size: 0.8125rem; }
+
+/* Editor de treino ------------------------------------------------------------------------ */
+.editor-treino { display: grid; gap: 16px; }
+.divisao-nova { border-style: dashed; color: var(--cor-texto-suave); }
+.divisao-nova .divisao-qtd { white-space: nowrap; }
+.divisao-editor { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.exercicios-editor { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.exercicio-editor {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--cor-borda);
+  background: color-mix(in srgb, var(--cor-superficie-2) 72%, transparent);
+}
+.exercicio-editor-topo { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: end; }
+.exercicio-editor-topo .exercicio-numero { margin-bottom: 6px; }
+.exercicio-editor .remover { color: var(--cor-texto-suave); margin-bottom: 2px; }
+.exercicio-editor .remover:hover { color: var(--cor-perigo); }
+.editor-treino .exercicio-numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.editor-treino .exercicio-numeros .campo span { font-size: 0.75rem; }
+.barra-salvar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: env(safe-area-inset-bottom);
+  border-radius: 16px;
+  box-shadow: var(--sombra-3d-alta);
+  background: var(--vidro-forte);
+  border: 1px solid var(--vidro-borda);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Anamnese fechada: um "cofre" que só abre com registro na auditoria. */
+#secao-anamnese .botao.secundario { justify-self: start; }
+
 @media (prefers-reduced-motion: reduce) {
   .fila-rostos li, .cartoes-alunos li, .exercicio, .ciclo-barra span { animation: none; }
 }
+
+/* Ao rolar até uma seção, o título não fica sob o cabeçalho fixo. */
+.ficha > .cartao, .ficha section { scroll-margin-top: 88px; }

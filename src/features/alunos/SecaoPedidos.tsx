@@ -34,9 +34,9 @@ export default function SecaoPedidos({ pedidos, podeAtender, aoMudar }: Props) {
   const abertos = pedidos.filter((p) => p.status === 'aberto').length
 
   return (
-    <section className="cartao pilha" aria-labelledby="titulo-pedidos">
+    <section id="secao-pedidos" className="cartao pilha" aria-labelledby="titulo-pedidos">
       <div className="secao-topo">
-        <h2 id="titulo-pedidos">Pedidos de ajuste</h2>
+        <h2 id="titulo-pedidos" tabIndex={-1}>Pedidos de ajuste</h2>
         {abertos > 0 && <Etiqueta tom="alerta">{abertos} em aberto</Etiqueta>}
       </div>
       {erro && <p className="erro" role="alert">{erro}</p>}

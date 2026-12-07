@@ -14,7 +14,7 @@ p { margin: 0; }
 a { color: var(--cor-destaque); text-underline-offset: 2px; }
 
 :focus-visible {
-  outline: 2px solid var(--anilha-azul);
+  outline: 2px solid var(--cor-destaque); /* ≥ 3:1 nos dois temas */
   outline-offset: 2px;
 }
 
@@ -225,8 +225,8 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 .campo textarea:focus,
 .busca:focus {
   outline: none;
-  border-color: var(--anilha-azul);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--anilha-azul) 22%, transparent);
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-marca) 25%, transparent);
 }
 
 .erro {

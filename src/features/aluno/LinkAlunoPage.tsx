@@ -10,7 +10,8 @@ import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { useCarregar } from '../../lib/useCarregar'
 import { cicloTreino } from '../alunos/status'
-import { lerTreino, resumoExercicio, totalExercicios, type ConteudoTreino } from '../alunos/treino'
+import { lerTreino, totalExercicios } from '../alunos/treino'
+import TreinoDivisoes from '../alunos/TreinoDivisoes'
 import { primeiroNome, textoAvisoAluno } from './textos'
 
 interface RespostaLink {
@@ -79,7 +80,13 @@ function Conteudo({ token, dados }: { token: string; dados: RespostaLink }) {
               <span className="texto-suave">Desde {formatarData(treino.inicio_em)} · até {formatarData(treino.vence_em)}</span>
             </div>
           </section>
-          <TreinoPorDivisao treino={conteudo} />
+          <section className="secao-app" aria-labelledby="titulo-treino">
+            <div className="secao-cabeca">
+              <h2 id="titulo-treino">Meu treino</h2>
+              <span className="texto-suave numero">{totalExercicios(conteudo)} exercícios</span>
+            </div>
+            <TreinoDivisoes treino={conteudo} />
+          </section>
         </>
       ) : (
         <div className="cartao texto-suave">Seu personal ainda está montando seu treino. Ele aparece aqui assim que estiver pronto.</div>
@@ -109,49 +116,6 @@ function Conteudo({ token, dados }: { token: string; dados: RespostaLink }) {
 }
 
 const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/** Uma aba por divisão (A, B, C…), como no app da academia: o aluno vê só o treino do dia. */
-function TreinoPorDivisao({ treino }: { treino: ConteudoTreino }) {
-  const [atual, setAtual] = useState(0)
-  const divisao = treino.divisoes[atual] ?? treino.divisoes[0]
-  if (!divisao) return <div className="cartao texto-suave">Treino sem exercícios.</div>
-
-  return (
-    <section className="secao-app" aria-labelledby="titulo-treino">
-      <div className="secao-cabeca">
-        <h2 id="titulo-treino">Meu treino</h2>
-        <span className="texto-suave numero">{totalExercicios(treino)} exercícios</span>
-      </div>
-      {treino.divisoes.length > 1 && (
-        <div className="divisoes" role="group" aria-label="Escolher divisão">
-          {treino.divisoes.map((d, i) => (
-            <button key={d.nome} type="button" className="divisao-botao" aria-pressed={i === atual}
-              aria-label={`Treino ${d.nome}, ${d.exercicios.length} exercícios`} onClick={() => setAtual(i)}>
-              <span className="divisao-letra">{d.nome}</span>
-              <span className="divisao-qtd">{d.exercicios.length} exerc.</span>
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="pilha" key={divisao.nome}>
-        <h3 className="divisao-titulo">Treino {divisao.nome}</h3>
-        <ol className="exercicios-app">
-          {divisao.exercicios.map((e, i) => (
-            <li key={i} className="cartao exercicio" style={ordem(i)}>
-              <span className="exercicio-numero numero">{i + 1}</span>
-              <span className="exercicio-corpo">
-                <strong>{e.nome}</strong>
-                <span className="texto-suave">{resumoExercicio(e)}</span>
-                {e.observacao && <span className="exercicio-obs">{e.observacao}</span>}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      {treino.observacoes && <p className="cartao observacoes"><strong>Observações:</strong> {treino.observacoes}</p>}
-    </section>
-  )
-}
 
 function PedirAjuste({ token }: { token: string }) {
   const [mensagem, setMensagem] = useState('')
