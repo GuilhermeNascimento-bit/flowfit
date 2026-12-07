@@ -1,5 +1,4 @@
 import { createBrowserRouter, Link, RouterProvider } from 'react-router'
-import EmConstrucao from './components/EmConstrucao'
 import Layout from './components/Layout'
 import LoginPage from './features/auth/LoginPage'
 import RotaProtegida from './features/auth/RotaProtegida'
@@ -7,6 +6,7 @@ import { SessaoProvider } from './features/auth/SessaoProvider'
 import CadastroPage from './features/recepcao/CadastroPage'
 import AlunoPage from './features/alunos/AlunoPage'
 import AlunosPage from './features/alunos/AlunosPage'
+import LinkAlunoPage from './features/aluno/LinkAlunoPage'
 import AuditoriaPage from './features/gerente/AuditoriaPage'
 import CatracaPage from './features/gerente/CatracaPage'
 import EquipePage from './features/gerente/EquipePage'
@@ -27,7 +27,7 @@ function NaoEncontrada() {
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   // Link do aluno: público, sem login. Acesso só pelo token.
-  { path: '/t/:token', element: <main className="conteudo"><EmConstrucao titulo="Meu treino" fase={6} /></main> },
+  { path: '/t/:token', element: <LinkAlunoPage /> },
   {
     path: '/',
     element: <RotaProtegida />,

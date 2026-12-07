@@ -302,3 +302,4 @@ a.indicador:hover { border-color: var(--cor-primaria); }
 .resumo-importacao dt { font-size: 0.875rem; color: var(--cor-texto-suave); }
 .resumo-importacao dd { margin: 0; font-size: 1.5rem; font-weight: 700; }
 code { font-size: 0.875em; background: var(--cor-fundo); padding: 0 4px; border-radius: 4px; }
+.rodape-aluno { text-align: center; margin-top: var(--espaco-3); }
