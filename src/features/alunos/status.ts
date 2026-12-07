@@ -45,20 +45,35 @@ export const ROTULO_ANAMNESE: Record<StatusAnamnese, { texto: string; tom: Tom }
 }
 
 /** Dados do anel do ciclo: quanto do treino já passou, a cor e os dias que faltam. */
+const DIA = 86_400_000
+
+export interface Ciclo {
+  fracao: number
+  tom: Tom
+  diasRestantes: number | null
+  /** Dia atual do ciclo (1 a totalDias); null sem treino. */
+  dia: number | null
+  totalDias: number | null
+}
+
 export function cicloTreino(
   treino: (TreinoResumo & { inicio_em: string }) | null,
   status: StatusTreino,
   agora: Date = new Date(),
-): { fracao: number; tom: Tom; diasRestantes: number | null } {
-  if (!treino) return { fracao: 0, tom: 'neutro', diasRestantes: null }
+): Ciclo {
+  if (!treino) return { fracao: 0, tom: 'neutro', diasRestantes: null, dia: null, totalDias: null }
   const inicio = new Date(treino.inicio_em).getTime()
   const fim = new Date(treino.vence_em).getTime()
   const fracao = fim > inicio ? (agora.getTime() - inicio) / (fim - inicio) : 1
-  const restantes = Math.ceil((fim - agora.getTime()) / 86_400_000)
+  const restantes = Math.ceil((fim - agora.getTime()) / DIA)
+  const totalDias = Math.max(1, Math.round((fim - inicio) / DIA))
   return {
     fracao: Math.min(1, Math.max(0, fracao)),
     tom: ROTULO_TREINO[status].tom,
     diasRestantes: restantes > 0 ? restantes : null,
+    // "Dia 31 de 60": o 1º dia do ciclo é o dia 1; depois do vencimento fica no último.
+    dia: Math.min(totalDias, Math.max(1, Math.floor((agora.getTime() - inicio) / DIA) + 1)),
+    totalDias,
   }
 }
 

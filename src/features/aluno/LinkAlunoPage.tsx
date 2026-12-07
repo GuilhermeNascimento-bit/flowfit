@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import Etiqueta from '../../components/Etiqueta'
+import Anel from '../../components/Anel'
+import BarraCiclo from '../../components/BarraCiclo'
+import Carregando from '../../components/Carregando'
 import Marca from '../../components/Marca'
-import { descreverVencimento, formatarData, formatarDataHora } from '../../lib/datas'
+import { descreverQuando, descreverVencimento, formatarData } from '../../lib/datas'
+import { ordem } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { useCarregar } from '../../lib/useCarregar'
-import { lerTreino } from '../alunos/treino'
-import VisualTreino from '../alunos/VisualTreino'
+import { cicloTreino } from '../alunos/status'
+import { lerTreino, resumoExercicio, totalExercicios, type ConteudoTreino } from '../alunos/treino'
 import { primeiroNome, textoAvisoAluno } from './textos'
 
 interface RespostaLink {
@@ -28,12 +31,12 @@ export default function LinkAlunoPage() {
   const pagina = useCarregar(() => carregar(token), token)
 
   return (
-    <div className="app">
+    <div className="app app-celular">
       <header className="topo">
         <Marca />
       </header>
-      <main className="conteudo pilha">
-        {pagina.carregando && !pagina.dados && <p className="texto-suave" aria-busy="true">Carregando seu treino…</p>}
+      <main className="conteudo inicio-app">
+        {pagina.carregando && !pagina.dados && <Carregando texto="Carregando seu treino…" />}
         {pagina.erro && (
           <div className="cartao pilha">
             <h1>Não foi possível abrir</h1>
@@ -49,38 +52,51 @@ export default function LinkAlunoPage() {
 function Conteudo({ token, dados }: { token: string; dados: RespostaLink }) {
   const { treino, avisos } = dados
   const conteudo = treino ? lerTreino(treino.conteudo) : null
+  // O prazo de aviso é da academia e o aluno não o recebe. Mas o servidor só manda o aviso
+  // "treino_vencendo" dentro desse prazo: se ele existe para este treino, o anel fica amarelo.
+  const vencendo = !!treino && !treino.vencido && avisos.some((a) =>
+    a.tipo === 'treino_vencendo' && (a.dados as { vence_em?: unknown } | null)?.vence_em === treino.vence_em)
+  const ciclo = treino
+    ? cicloTreino({ ...treino, justificativa: null }, treino.vencido ? 'vencido' : vencendo ? 'vencendo' : 'em_dia')
+    : null
 
   return (
     <>
-      <h1>Olá, {primeiroNome(dados.aluno_nome)}!</h1>
+      <header className="saudacao">
+        <p className="texto-suave">Seu treino</p>
+        <h1>Olá, {primeiroNome(dados.aluno_nome)}!</h1>
+      </header>
+
+      {treino && ciclo && conteudo ? (
+        <>
+          <section className="cartao destaque-ciclo" aria-label="Ciclo do treino">
+            <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={84}>
+              {ciclo.diasRestantes ?? '!'}
+            </Anel>
+            <div className="destaque-ciclo-texto">
+              <strong>{maiuscula(descreverVencimento(treino.vence_em))}</strong>
+              <BarraCiclo ciclo={ciclo} />
+              <span className="texto-suave">Desde {formatarData(treino.inicio_em)} · até {formatarData(treino.vence_em)}</span>
+            </div>
+          </section>
+          <TreinoPorDivisao treino={conteudo} />
+        </>
+      ) : (
+        <div className="cartao texto-suave">Seu personal ainda está montando seu treino. Ele aparece aqui assim que estiver pronto.</div>
+      )}
 
       {avisos.length > 0 && (
-        <section className="cartao avisos" aria-labelledby="titulo-avisos">
-          <h2 id="titulo-avisos">Avisos</h2>
-          <ul className="lista">
+        <section className="secao-app" aria-labelledby="titulo-avisos">
+          <div className="secao-cabeca"><h2 id="titulo-avisos">Avisos</h2></div>
+          <ul className="avisos-aluno">
             {avisos.slice(0, 5).map((a, i) => (
-              <li key={i}>
-                {textoAvisoAluno(a.tipo, a.dados)}
-                <div className="texto-suave lista-detalhe">{formatarDataHora(a.criado_em)}</div>
+              <li key={i} className="cartao" style={ordem(i)}>
+                <span>{textoAvisoAluno(a.tipo, a.dados)}</span>
+                <time className="texto-suave" dateTime={a.criado_em}>{descreverQuando(a.criado_em)}</time>
               </li>
             ))}
           </ul>
         </section>
-      )}
-
-      {treino && conteudo ? (
-        <section className="cartao pilha" aria-labelledby="titulo-treino">
-          <div className="secao-topo">
-            <h2 id="titulo-treino">Seu treino</h2>
-            {treino.vencido ? <Etiqueta tom="perigo">vencido</Etiqueta> : <Etiqueta tom="sucesso">em dia</Etiqueta>}
-          </div>
-          <p className="texto-suave">
-            Desde {formatarData(treino.inicio_em)} · {descreverVencimento(treino.vence_em)} ({formatarData(treino.vence_em)})
-          </p>
-          <VisualTreino treino={conteudo} />
-        </section>
-      ) : (
-        <div className="cartao texto-suave">Seu personal ainda está montando seu treino. Ele aparece aqui assim que estiver pronto.</div>
       )}
 
       {treino && <PedirAjuste token={token} />}
@@ -89,6 +105,51 @@ function Conteudo({ token, dados }: { token: string; dados: RespostaLink }) {
         Este link é pessoal. Não compartilhe: quem tiver o link vê seu treino.
       </p>
     </>
+  )
+}
+
+const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** Uma aba por divisão (A, B, C…), como no app da academia: o aluno vê só o treino do dia. */
+function TreinoPorDivisao({ treino }: { treino: ConteudoTreino }) {
+  const [atual, setAtual] = useState(0)
+  const divisao = treino.divisoes[atual] ?? treino.divisoes[0]
+  if (!divisao) return <div className="cartao texto-suave">Treino sem exercícios.</div>
+
+  return (
+    <section className="secao-app" aria-labelledby="titulo-treino">
+      <div className="secao-cabeca">
+        <h2 id="titulo-treino">Meu treino</h2>
+        <span className="texto-suave numero">{totalExercicios(treino)} exercícios</span>
+      </div>
+      {treino.divisoes.length > 1 && (
+        <div className="divisoes" role="group" aria-label="Escolher divisão">
+          {treino.divisoes.map((d, i) => (
+            <button key={d.nome} type="button" className="divisao-botao" aria-pressed={i === atual}
+              aria-label={`Treino ${d.nome}, ${d.exercicios.length} exercícios`} onClick={() => setAtual(i)}>
+              <span className="divisao-letra">{d.nome}</span>
+              <span className="divisao-qtd">{d.exercicios.length} exerc.</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="pilha" key={divisao.nome}>
+        <h3 className="divisao-titulo">Treino {divisao.nome}</h3>
+        <ol className="exercicios-app">
+          {divisao.exercicios.map((e, i) => (
+            <li key={i} className="cartao exercicio" style={ordem(i)}>
+              <span className="exercicio-numero numero">{i + 1}</span>
+              <span className="exercicio-corpo">
+                <strong>{e.nome}</strong>
+                <span className="texto-suave">{resumoExercicio(e)}</span>
+                {e.observacao && <span className="exercicio-obs">{e.observacao}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {treino.observacoes && <p className="cartao observacoes"><strong>Observações:</strong> {treino.observacoes}</p>}
+    </section>
   )
 }
 

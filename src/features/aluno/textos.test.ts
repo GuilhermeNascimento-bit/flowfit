@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { primeiroNome, textoAvisoAluno } from './textos'
+import { iniciais, primeiroNome, textoAvisoAluno } from './textos'
 
 const agora = new Date('2026-12-07T15:00:00Z')
 
@@ -20,5 +20,14 @@ describe('textoAvisoAluno', () => {
 describe('primeiroNome', () => {
   it('pega só o primeiro nome', () => {
     expect(primeiroNome('  Joana  Lima ')).toBe('Joana')
+  })
+})
+
+describe('iniciais', () => {
+  it('primeira e última palavra', () => {
+    expect(iniciais('Joana Lima')).toBe('JL')
+    expect(iniciais('  maria da silva ')).toBe('MS')
+    expect(iniciais('Tiago')).toBe('T')
+    expect(iniciais('')).toBe('?')
   })
 })

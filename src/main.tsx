@@ -14,6 +14,7 @@ import './styles/tema.css'
 import './styles/componentes.css'
 import './styles/efeitos.css'
 import './styles/vidro.css'
+import './styles/app.css'
 
 // Aplica o tema salvo antes do primeiro render (evita piscar).
 aplicarTema(lerTema())

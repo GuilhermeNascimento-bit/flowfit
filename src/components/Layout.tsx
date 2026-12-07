@@ -20,6 +20,8 @@ export default function Layout() {
   const botaoTemaRef = useRef<HTMLButtonElement>(null)
   const itens = MENU[usuario.perfil]
   const comLateral = itens.length > 1
+  // Personal usa só o celular: a tela é uma coluna de app mesmo num monitor.
+  const classe = comLateral ? 'app com-lateral' : usuario.perfil === 'personal' ? 'app app-celular' : 'app'
 
   // O tema novo se abre num círculo a partir do botão.
   // O próximo tema é calculado na hora de aplicar (não no clique): com dois cliques rápidos,
@@ -47,7 +49,7 @@ export default function Layout() {
   )
 
   return (
-    <div className={comLateral ? 'app com-lateral' : 'app'}>
+    <div className={classe}>
       <a className="pular" href="#conteudo">Pular para o conteúdo</a>
       <header className="topo" onKeyDown={aoTeclar}>
         <div className="topo-marca">

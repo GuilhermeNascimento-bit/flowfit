@@ -49,15 +49,22 @@ describe('prioridade', () => {
 
 describe('cicloTreino (anel)', () => {
   it('sem treino: anel vazio e neutro', () => {
-    expect(cicloTreino(null, 'sem_treino', agora)).toEqual({ fracao: 0, tom: 'neutro', diasRestantes: null })
+    expect(cicloTreino(null, 'sem_treino', agora)).toEqual({ fracao: 0, tom: 'neutro', diasRestantes: null, dia: null, totalDias: null })
   })
   it('meio do ciclo de 60 dias: metade, verde, 30 dias', () => {
     const t = { inicio_em: em(-30), vence_em: em(30), justificativa: null }
-    expect(cicloTreino(t, 'em_dia', agora)).toEqual({ fracao: 0.5, tom: 'sucesso', diasRestantes: 30 })
+    expect(cicloTreino(t, 'em_dia', agora)).toEqual({ fracao: 0.5, tom: 'sucesso', diasRestantes: 30, dia: 31, totalDias: 60 })
   })
   it('vencido: anel cheio, vermelho, sem dias restantes', () => {
     const t = { inicio_em: em(-65), vence_em: em(-5), justificativa: null }
-    expect(cicloTreino(t, 'vencido', agora)).toEqual({ fracao: 1, tom: 'perigo', diasRestantes: null })
+    expect(cicloTreino(t, 'vencido', agora)).toEqual({ fracao: 1, tom: 'perigo', diasRestantes: null, dia: 60, totalDias: 60 })
+  })
+})
+
+describe('cicloTreino (dia do ciclo)', () => {
+  it('primeiro dia é o dia 1', () => {
+    const t = { inicio_em: em(-0.2), vence_em: em(59.8), justificativa: null }
+    expect(cicloTreino(t, 'em_dia', agora)).toMatchObject({ dia: 1, totalDias: 60 })
   })
 })
 

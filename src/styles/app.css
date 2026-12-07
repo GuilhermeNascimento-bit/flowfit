@@ -1,0 +1,177 @@
+/*
+ * Telas de app (personal e aluno, só no celular). Padrões de app de academia:
+ * coluna estreita, saudação, fila horizontal de rostos, abas sublinhadas, cartões com seta,
+ * barra de progresso do ciclo e botões de divisão (A, B, C). Identidade "Brasa".
+ */
+.app-celular { max-width: 520px; margin-inline: auto; }
+.app-celular .topo { border-radius: 0 0 18px 18px; }
+.inicio-app { display: flex; flex-direction: column; gap: 22px; }
+
+.saudacao p { margin: 0 0 2px; font-size: 0.875rem; }
+.saudacao h1 { font-family: var(--fonte-numeros); font-size: 2rem; line-height: 1.1; margin: 0; }
+.saudacao .titulo-pagina { margin: 0; }
+
+.secao-app { display: flex; flex-direction: column; gap: 12px; }
+.secao-cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.secao-cabeca h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+
+/* Fila de rostos: quem precisa de atenção, deslizando na horizontal. */
+.fila-rostos {
+  list-style: none;
+  margin: 0 calc(var(--espaco-3) * -1);
+  padding: 4px var(--espaco-3) 8px;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.fila-rostos::-webkit-scrollbar { display: none; }
+.fila-rostos li { scroll-snap-align: start; animation: linha-entrar 0.5s var(--saida) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+.rosto {
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--cor-texto);
+  border-radius: 12px;
+  padding: 4px 2px;
+}
+.rosto .anel { background: var(--vidro-forte); border-radius: 50%; transition: transform 300ms var(--mola); }
+.rosto .anel-centro { font-family: var(--fonte-numeros); font-size: 1.25rem; font-weight: 700; }
+.rosto:hover .anel, .rosto:focus-visible .anel { transform: translateY(-3px) scale(1.05); }
+.rosto-nome { font-weight: 600; font-size: 0.875rem; }
+.rosto-motivo { font-size: 0.75rem; line-height: 1.25; }
+.texto-sucesso { color: var(--cor-sucesso); }
+.texto-info { color: var(--cor-info); }
+.texto-neutro { color: var(--cor-texto-suave); }
+
+/* Abas sublinhadas (filtro). */
+.abas { display: flex; gap: 22px; border-bottom: 1px solid var(--cor-borda); }
+.aba {
+  position: relative;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+.aba:hover { color: var(--cor-texto); }
+.aba[aria-pressed='true'] { color: var(--cor-texto); }
+.aba::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--cor-marca);
+  transform: scaleX(0);
+  transition: transform 260ms var(--mola);
+}
+.aba[aria-pressed='true']::after { transform: scaleX(1); }
+.aba-contagem { font-size: 0.8125rem; color: var(--cor-texto-suave); margin-left: 2px; }
+
+/* Cartões de aluno com seta. */
+.cartoes-alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cartoes-alunos li { animation: linha-entrar 0.5s var(--saida) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+.linha-aluno.cartao-aluno {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 14px 12px;
+  border-radius: 16px;
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: var(--vidro-reflexo), 0 0 0 1px var(--vidro-contorno), var(--sombra-3d);
+  backdrop-filter: blur(var(--vidro-desfoque)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--vidro-desfoque)) saturate(1.5);
+}
+.linha-aluno.cartao-aluno:hover { background: color-mix(in srgb, var(--cor-marca) 8%, var(--vidro)); }
+.cartao-aluno .anel-centro { font-family: var(--fonte-numeros); font-size: 1rem; font-weight: 700; }
+.cartao-aluno .linha-aluno-corpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cartao-aluno-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cartao-aluno .seta { color: var(--cor-texto-suave); transition: transform 250ms var(--mola), color 150ms; }
+.cartao-aluno:hover .seta { transform: translateX(3px); color: var(--cor-destaque); }
+
+/* Barra do ciclo: "Dia 31 de 60". */
+.ciclo { display: flex; align-items: center; gap: 10px; font-size: 0.8125rem; }
+.ciclo-barra { flex: 1; height: 6px; border-radius: 3px; background: var(--anilha-trilho); overflow: hidden; }
+.ciclo-barra span {
+  display: block;
+  height: 100%;
+  width: calc(var(--f, 0) * 100%);
+  border-radius: inherit;
+  background: var(--cor-texto-suave);
+  transform-origin: left;
+  animation: barra-crescer 0.9s var(--saida) both 0.25s;
+}
+.ciclo.perigo .ciclo-barra span { background: var(--anilha-vermelha); }
+.ciclo.alerta .ciclo-barra span { background: var(--anilha-amarela); }
+.ciclo.sucesso .ciclo-barra span { background: var(--anilha-verde); }
+.ciclo-texto { color: var(--cor-texto-suave); white-space: nowrap; }
+
+/* Aluno: destaque do ciclo. */
+.destaque-ciclo { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; padding: 18px; border-radius: 18px; }
+.destaque-ciclo .anel-centro { font-family: var(--fonte-numeros); font-size: 1.75rem; font-weight: 700; }
+.destaque-ciclo-texto { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.destaque-ciclo-texto strong { font-size: 1.25rem; font-family: var(--fonte-numeros); }
+.destaque-ciclo-texto .texto-suave { font-size: 0.8125rem; }
+
+/* Divisões A, B, C. */
+.divisoes { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 18px; margin: -4px -4px -12px; scrollbar-width: none; }
+.divisao-botao {
+  min-width: 76px;
+  min-height: 64px;
+  display: grid;
+  justify-items: start;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--vidro-borda);
+  background: var(--vidro);
+  box-shadow: 0 0 0 1px var(--vidro-contorno);
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 200ms var(--mola), background 200ms, box-shadow 200ms;
+}
+.divisao-botao:active { transform: scale(0.96); }
+.divisao-botao[aria-pressed='true'] {
+  background: var(--cor-marca);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--cor-marca) 90%, transparent);
+}
+.divisao-letra { font-family: var(--fonte-numeros); font-size: 1.625rem; font-weight: 700; line-height: 1; }
+.divisao-qtd { font-size: 0.75rem; opacity: 0.85; }
+.divisao-titulo { margin: 0; font-size: 1rem; }
+
+.exercicios-app { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.exercicio { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px; border-radius: 16px; animation: linha-entrar 0.45s var(--saida) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.exercicio-numero {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--cor-marca) 16%, transparent);
+  color: var(--cor-destaque);
+}
+.exercicio-corpo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.exercicio-obs { font-size: 0.8125rem; color: var(--cor-texto-suave); font-style: italic; }
+
+.avisos-aluno { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.avisos-aluno li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; font-size: 0.9375rem; }
+.avisos-aluno time { white-space: nowrap; font-size: 0.8125rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fila-rostos li, .cartoes-alunos li, .exercicio, .ciclo-barra span { animation: none; }
+}

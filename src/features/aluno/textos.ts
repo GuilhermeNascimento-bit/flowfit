@@ -19,3 +19,12 @@ export function textoAvisoAluno(tipo: string, dadosJson: unknown, agora: Date = 
 }
 
 export const primeiroNome = (nome: string) => nome.trim().split(/\s+/)[0] ?? nome
+
+/** Iniciais para o avatar: primeira e última palavra ("Joana Lima" → "JL"). */
+export function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean)
+  if (partes.length === 0) return '?'
+  const primeira = partes[0] ?? ''
+  const ultima = partes.length > 1 ? (partes[partes.length - 1] ?? '') : ''
+  return (primeira.charAt(0) + ultima.charAt(0)).toUpperCase()
+}
