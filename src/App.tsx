@@ -1,9 +1,46 @@
-// Placeholder da fase 0. Rotas e login entram na fase 2.
+import { createBrowserRouter, Link, RouterProvider } from 'react-router'
+import EmConstrucao from './components/EmConstrucao'
+import Layout from './components/Layout'
+import LoginPage from './features/auth/LoginPage'
+import RotaProtegida from './features/auth/RotaProtegida'
+import { SessaoProvider } from './features/auth/SessaoProvider'
+
+function NaoEncontrada() {
+  return (
+    <main className="tela-centro">
+      <div className="cartao pilha">
+        <h1>Página não encontrada</h1>
+        <Link to="/">Voltar ao início</Link>
+      </div>
+    </main>
+  )
+}
+
+const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
+  // Link do aluno: público, sem login. Acesso só pelo token.
+  { path: '/t/:token', element: <main className="conteudo"><EmConstrucao titulo="Meu treino" fase={6} /></main> },
+  {
+    path: '/',
+    element: <RotaProtegida />,
+    children: [
+      {
+        element: <Layout />,
+        children: [
+          { path: 'painel', element: <EmConstrucao titulo="Painel da equipe" fase={5} /> },
+          { path: 'alunos', element: <EmConstrucao titulo="Alunos" fase={4} /> },
+          { path: 'cadastro', element: <EmConstrucao titulo="Cadastrar aluno" fase={3} /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NaoEncontrada /> },
+])
+
 export default function App() {
   return (
-    <main style={{ padding: 'var(--espaco-4)' }}>
-      <h1>Flowfit</h1>
-      <p style={{ color: 'var(--cor-texto-suave)' }}>Gestão de personal trainers para academias.</p>
-    </main>
+    <SessaoProvider>
+      <RouterProvider router={router} />
+    </SessaoProvider>
   )
 }
