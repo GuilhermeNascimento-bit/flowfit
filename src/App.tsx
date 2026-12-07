@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import LoginPage from './features/auth/LoginPage'
 import RotaProtegida from './features/auth/RotaProtegida'
 import { SessaoProvider } from './features/auth/SessaoProvider'
+import CadastroPage from './features/recepcao/CadastroPage'
 
 function NaoEncontrada() {
   return (
@@ -29,7 +30,7 @@ const router = createBrowserRouter([
         children: [
           { path: 'painel', element: <EmConstrucao titulo="Painel da equipe" fase={5} /> },
           { path: 'alunos', element: <EmConstrucao titulo="Alunos" fase={4} /> },
-          { path: 'cadastro', element: <EmConstrucao titulo="Cadastrar aluno" fase={3} /> },
+          { path: 'cadastro', element: <CadastroPage /> },
         ],
       },
     ],

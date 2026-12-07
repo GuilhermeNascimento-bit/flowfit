@@ -134,3 +134,56 @@ a { color: var(--cor-primaria); }
 .login > p { margin: calc(-1 * var(--espaco-2)) 0 0; }
 .demo { border-top: 1px solid var(--cor-borda); padding-top: var(--espaco-3); }
 .demo p { margin: 0 0 var(--espaco-2); font-size: 0.875rem; }
+
+.campo-erro { color: var(--cor-perigo); font-weight: 400; }
+.campo-dica { color: var(--cor-texto-suave); font-weight: 400; }
+.campo [aria-invalid='true'] { border-color: var(--cor-perigo); }
+
+/* Formulários longos ------------------------------------------------------ */
+.secao { display: flex; flex-direction: column; gap: var(--espaco-3); margin: 0; min-width: 0; }
+.secao legend { font-weight: 700; padding: 0 var(--espaco-1); }
+.grade-campos { display: grid; gap: var(--espaco-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font-weight: 400;
+  cursor: pointer;
+}
+.opcao input { width: 18px; height: 18px; accent-color: var(--cor-primaria); }
+
+.aviso-sensivel {
+  margin: 0;
+  font-size: 0.875rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--cor-alerta);
+  background: var(--cor-fundo);
+}
+
+.termo {
+  margin: 0;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: var(--espaco-3);
+  background: var(--cor-fundo);
+  border-radius: var(--raio);
+  font-size: 0.875rem;
+}
+
+/* Resultado de uma ação --------------------------------------------------- */
+.resultado { display: flex; flex-direction: column; gap: var(--espaco-2); align-items: flex-start; border-left-width: 4px; }
+.resultado p { margin: 0; }
+.resultado.sucesso { border-left-color: var(--cor-sucesso); }
+.resultado.alerta { border-left-color: var(--cor-alerta); }
+
+/* Listas ------------------------------------------------------------------ */
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda); }
+.lista li:last-child { border-bottom: none; }
+.lista-detalhe { font-size: 0.875rem; }
