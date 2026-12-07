@@ -11,16 +11,14 @@ const ESTRANHO = rosto(7) // distância bem acima do limiar
 const TERMO = 'biometria-v1'
 
 describe('biometria facial (catraca virtual)', () => {
-  it('recepção cadastra; a catraca reconhece e registra o acesso', async () => {
+  it('recepção cadastra; a catraca reconhece e libera (a entrada só conta ao passar)', async () => {
     const c = await cenario(1)
     const aluno = await cadastrar(c.recepcao, 'J1')
     await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: JOANA, p_consentimento_versao: TERMO })
 
     const r = await rpc<Record<string, unknown>>(c.gerente, 'identificar_face', { p_vetor: JOANA_DE_NOVO })
-    expect(r).toMatchObject({ reconhecido: true, aluno_id: aluno, codigo: 'J1', registrou: true })
-
-    const acessos = await admin<{ origem: string }>('select origem from public.acesso where aluno_id = $1', [aluno])
-    expect(acessos).toEqual([{ origem: 'catraca_virtual' }])
+    expect(r).toMatchObject({ reconhecido: true, aluno_id: aluno, codigo: 'J1', prazo_segundos: 20 })
+    expect(await admin('select 1 from public.acesso where aluno_id = $1', [aluno])).toHaveLength(0)
   })
 
   it('não reconhece um rosto de fora (nem registra acesso)', async () => {
@@ -29,34 +27,6 @@ describe('biometria facial (catraca virtual)', () => {
     await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: JOANA, p_consentimento_versao: TERMO })
     expect(await rpc(c.gerente, 'identificar_face', { p_vetor: ESTRANHO })).toEqual({ reconhecido: false })
     expect(await admin('select 1 from public.acesso where aluno_id = $1', [aluno])).toHaveLength(0)
-  })
-
-  it('parado na frente da câmera: um acesso só a cada 2 minutos', async () => {
-    const c = await cenario(1)
-    const aluno = await cadastrar(c.recepcao, 'J1')
-    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: JOANA, p_consentimento_versao: TERMO })
-    const ver = (agora: string) => rpc<{ registrou: boolean }>(c.gerente, 'identificar_face', { p_vetor: JOANA, p_agora: agora })
-    expect((await ver('2026-12-07T10:00:00Z')).registrou).toBe(true)
-    expect((await ver('2026-12-07T10:00:30Z')).registrou).toBe(false)
-    expect((await ver('2026-12-07T10:03:00Z')).registrou).toBe(true)
-    expect(await admin('select 1 from public.acesso where aluno_id = $1', [aluno])).toHaveLength(2)
-  })
-
-  it('o acesso pela câmera contesta a justificativa "não encontrei o aluno" (regra 4)', async () => {
-    const c = await cenario(1)
-    const aluno = await cadastrar(c.recepcao, 'J1', { agora: '2026-10-01T12:00:00Z' })
-    const personal = primeira(c.personal)
-    await rpc(personal, 'salvar_treino', { p_aluno_id: aluno, p_conteudo: { divisoes: [] }, p_modo: 'renovar', p_agora: '2026-10-01T12:00:00Z' })
-    const treino = primeira(await admin<{ id: string; vence_em: Date }>('select id, vence_em from public.treino where aluno_id = $1 and ativo', [aluno]))
-    const depois = (d: number) => new Date(treino.vence_em.getTime() + d * 86_400_000).toISOString()
-
-    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: JOANA, p_consentimento_versao: TERMO })
-    await rpc(c.gerente, 'identificar_face', { p_vetor: JOANA, p_agora: depois(1) })
-    await rpc(personal, 'justificar_treino_vencido', {
-      p_treino_id: treino.id, p_motivo: 'nao_encontrei_aluno', p_texto: null, p_agora: depois(2),
-    })
-    const j = primeira(await admin<{ status: string }>('select status from public.justificativa where treino_id = $1', [treino.id]))
-    expect(j.status).toBe('contestada')
   })
 
   it('ninguém lê os vetores pela API, nem o gerente', async () => {

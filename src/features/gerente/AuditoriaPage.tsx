@@ -26,6 +26,7 @@ const ACOES: Record<string, string> = {
   cadastrar: 'cadastrou',
   remover: 'apagou',
   reconhecer: 'reconheceu na catraca virtual',
+  passagem: 'registrou a entrada pela catraca virtual de',
 }
 
 const ROTULO_DETALHE: Record<string, string> = {
@@ -43,6 +44,7 @@ const ROTULO_DETALHE: Record<string, string> = {
   consentimento_versao: 'termo',
   personal_id: 'personal',
   distancia: 'distância',
+  segundos_ate_passar: 'segundos até passar',
 }
 
 /** Detalhes legíveis. A auditoria nunca guarda conteúdo de saúde, só nomes de campos e metadados. */

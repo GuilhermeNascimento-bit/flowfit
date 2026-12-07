@@ -339,3 +339,8 @@
 @keyframes catraca-pulo { from { transform: scale(0.4); opacity: 0; } }
 .entrada { display: flex; justify-content: space-between; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .catraca-resultado .catraca-icone { animation: none; } .camera-moldura { transition: none; } }
+.catraca-resultado.alerta { --tom: var(--anilha-amarela); background: color-mix(in srgb, var(--anilha-amarela) 12%, var(--vidro)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--anilha-amarela) 55%, transparent), 0 20px 50px -20px color-mix(in srgb, var(--anilha-amarela) 60%, transparent); }
+.catraca-resultado.alerta .catraca-icone { animation: catraca-pulo 0.5s var(--mola) both; }
+.catraca-resultado .anel-centro { font-family: var(--fonte-numeros); font-size: 2rem; font-weight: 700; }
+.botao-passar { margin-top: 10px; min-width: 240px; min-height: 52px; font-size: 1.0625rem; }
+.passagens .etiqueta { margin-left: 8px; }

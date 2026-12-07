@@ -14,6 +14,10 @@ const formatoExtenso = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekda
 export const formatarDiaExtenso = (d: string | Date) => formatoExtenso.format(new Date(d))
 export const formatarDataHora = (iso: string | Date) => formatoDataHora.format(new Date(iso)).replace(',', '')
 
+const formatoHora = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+/** "18:42:05" no horário de São Paulo. */
+export const formatarHora = (iso: string | Date) => formatoHora.format(new Date(iso))
+
 /** Dia do calendário em São Paulo, como número de dias desde 1970 (para comparar datas sem horário). */
 function diaEmSaoPaulo(d: Date) {
   const [ano, mes, dia] = formatoDia.format(d).split('-').map(Number) as [number, number, number]

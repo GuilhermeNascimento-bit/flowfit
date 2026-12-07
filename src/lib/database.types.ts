@@ -213,6 +213,38 @@ isOneToOne: false
       referencedColumns: ["id","academia_id"]
     }
                   ]
+                },"liberacao_catraca": {
+                  Row: {
+                    "academia_id": string,"acesso_id": string | null,"aluno_id": string,"expira_em": string,"id": string,"operador_id": string,"passagem_em": string | null,"reconhecido_em": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academia_id": string,"acesso_id"?: string | null,"aluno_id": string,"expira_em": string,"id"?: string,"operador_id": string,"passagem_em"?: string | null,"reconhecido_em": string,"status"?: string
+                  }
+                  Update: {
+                    "academia_id"?: string,"acesso_id"?: string | null,"aluno_id"?: string,"expira_em"?: string,"id"?: string,"operador_id"?: string,"passagem_em"?: string | null,"reconhecido_em"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "liberacao_catraca_acesso_id_fkey"
+      columns: ["acesso_id"]
+isOneToOne: false
+      referencedRelation: "acesso"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "liberacao_catraca_aluno_id_academia_id_fkey"
+      columns: ["aluno_id","academia_id"]
+isOneToOne: false
+      referencedRelation: "aluno"
+      referencedColumns: ["id","academia_id"]
+    },{
+      foreignKeyName: "liberacao_catraca_operador_id_fkey"
+      columns: ["operador_id"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notificacao": {
                   Row: {
                     "academia_id": string,"chave_unica": string | null,"criado_em": string,"dados": NonNullable<Json>,"destinatario_aluno_id": string | null,"destinatario_usuario_id": string | null,"id": string,"lida_em": string | null,"tipo": string
@@ -391,6 +423,9 @@ isOneToOne: false
 "_notificar_gerentes":
 { Args: { "p_academia": string,"p_agora"?: string,"p_chave"?: string,"p_dados": Json,"p_tipo": string }; Returns: number
                            },
+"_prazo_passagem":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "_sem_permissao":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -423,6 +458,9 @@ isOneToOne: false
 "cadastrar_face":
 { Args: { "p_aluno_id": string,"p_consentimento_versao": string,"p_vetor": Json }; Returns: undefined
                            },
+"confirmar_passagem":
+{ Args: { "p_agora"?: string,"p_liberacao_id": string }; Returns: Json
+                           },
 "gerar_avisos":
 { Args: { "p_agora"?: string }; Returns: number
                            },
@@ -449,6 +487,11 @@ isOneToOne: false
 "listar_faces":
 { Args: Record<PropertyKey, never>; Returns: {
               "aluno_id": string,"consentimento_em": string
+            }[]
+                           },
+"listar_passagens":
+{ Args: { "p_agora"?: string,"p_limite"?: number }; Returns: {
+              "aluno_id": string,"aluno_nome": string,"codigo": string,"id": string,"passagem_em": string,"reconhecido_em": string,"situacao": string
             }[]
                            },
 "meu_perfil":

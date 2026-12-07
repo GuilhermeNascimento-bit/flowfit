@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { descreverQuando, descreverVencimento, diasAte, formatarData, formatarDataHora } from './datas'
+import { descreverQuando, descreverVencimento, diasAte, formatarData, formatarDataHora, formatarHora } from './datas'
 
 describe('formatação no fuso de São Paulo', () => {
   it('mostra a data local, não a UTC', () => {
@@ -49,5 +49,11 @@ describe('descreverQuando', () => {
   it('dias e depois a data', () => {
     expect(descreverQuando('2026-12-03T18:00:00Z', agora)).toBe('há 4 dias')
     expect(descreverQuando('2026-11-02T18:00:00Z', agora)).toBe('02/11')
+  })
+})
+
+describe('formatarHora', () => {
+  it('hora de São Paulo com segundos', () => {
+    expect(formatarHora('2026-12-07T21:42:05Z')).toBe('18:42:05')
   })
 })
