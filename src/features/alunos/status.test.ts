@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prioridade, statusAnamnese, statusTreino } from './status'
+import { cicloTreino, pendenciasAluno, prioridade, statusAnamnese, statusTreino } from './status'
 
 const agora = new Date('2026-12-07T12:00:00Z')
 const em = (dias: number) => new Date(agora.getTime() + dias * 86_400_000).toISOString()
@@ -44,5 +44,33 @@ describe('prioridade', () => {
     expect(ordenada[0]).toEqual(['vencido', 'concluida'])
     expect(ordenada[1]).toEqual(['em_dia', 'atrasada'])
     expect(ordenada.at(-1)).toEqual(['em_dia', 'concluida'])
+  })
+})
+
+describe('cicloTreino (anel)', () => {
+  it('sem treino: anel vazio e neutro', () => {
+    expect(cicloTreino(null, 'sem_treino', agora)).toEqual({ fracao: 0, tom: 'neutro', diasRestantes: null })
+  })
+  it('meio do ciclo de 60 dias: metade, verde, 30 dias', () => {
+    const t = { inicio_em: em(-30), vence_em: em(30), justificativa: null }
+    expect(cicloTreino(t, 'em_dia', agora)).toEqual({ fracao: 0.5, tom: 'sucesso', diasRestantes: 30 })
+  })
+  it('vencido: anel cheio, vermelho, sem dias restantes', () => {
+    const t = { inicio_em: em(-65), vence_em: em(-5), justificativa: null }
+    expect(cicloTreino(t, 'vencido', agora)).toEqual({ fracao: 1, tom: 'perigo', diasRestantes: null })
+  })
+})
+
+describe('pendenciasAluno (só o que pede ação)', () => {
+  it('aluno em dia não mostra nada', () => {
+    expect(pendenciasAluno('em_dia', 'concluida', 0)).toEqual([])
+  })
+  it('ordena do mais grave ao mais leve', () => {
+    expect(pendenciasAluno('vencendo', 'atrasada', 1).map((p) => p.texto))
+      .toEqual(['Anamnese atrasada', 'Treino vencendo', 'Pediu ajuste'])
+  })
+  it('contestada vem antes de tudo e plural nos pedidos', () => {
+    expect(pendenciasAluno('contestado', 'pendente', 2).map((p) => p.texto))
+      .toEqual(['Contestada pela catraca', 'Anamnese pendente', '2 pedidos de ajuste'])
   })
 })

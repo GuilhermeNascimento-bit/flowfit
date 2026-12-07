@@ -1,3 +1,4 @@
+import type { Tom } from '../../components/Etiqueta'
 import type { Database } from '../../lib/database.types'
 
 // Status do aluno para listas e painéis. Funções puras: recebem `agora` para teste.
@@ -28,8 +29,6 @@ export function statusAnamnese(pendencia: { atrasada: boolean } | undefined): St
   return pendencia.atrasada ? 'atrasada' : 'pendente'
 }
 
-type Tom = 'perigo' | 'alerta' | 'sucesso' | 'neutro'
-
 export const ROTULO_TREINO: Record<StatusTreino, { texto: string; tom: Tom }> = {
   sem_treino: { texto: 'sem treino', tom: 'alerta' },
   em_dia: { texto: 'treino em dia', tom: 'sucesso' },
@@ -43,6 +42,54 @@ export const ROTULO_ANAMNESE: Record<StatusAnamnese, { texto: string; tom: Tom }
   concluida: { texto: 'anamnese ok', tom: 'sucesso' },
   pendente: { texto: 'anamnese pendente', tom: 'alerta' },
   atrasada: { texto: 'anamnese atrasada', tom: 'perigo' },
+}
+
+/** Dados do anel do ciclo: quanto do treino já passou, a cor e os dias que faltam. */
+export function cicloTreino(
+  treino: (TreinoResumo & { inicio_em: string }) | null,
+  status: StatusTreino,
+  agora: Date = new Date(),
+): { fracao: number; tom: Tom; diasRestantes: number | null } {
+  if (!treino) return { fracao: 0, tom: 'neutro', diasRestantes: null }
+  const inicio = new Date(treino.inicio_em).getTime()
+  const fim = new Date(treino.vence_em).getTime()
+  const fracao = fim > inicio ? (agora.getTime() - inicio) / (fim - inicio) : 1
+  const restantes = Math.ceil((fim - agora.getTime()) / 86_400_000)
+  return {
+    fracao: Math.min(1, Math.max(0, fracao)),
+    tom: ROTULO_TREINO[status].tom,
+    diasRestantes: restantes > 0 ? restantes : null,
+  }
+}
+
+export interface Pendencia {
+  texto: string
+  tom: Tom
+}
+
+/** Só o que pede ação, do mais grave ao mais leve. Lista vazia = aluno em dia. */
+export function pendenciasAluno(
+  treino: StatusTreino,
+  anamnese: StatusAnamnese,
+  pedidosAbertos: number,
+): Pendencia[] {
+  const lista: Pendencia[] = []
+  const textoTreino: Partial<Record<StatusTreino, Pendencia>> = {
+    contestado: { texto: 'Contestada pela catraca', tom: 'perigo' },
+    vencido: { texto: 'Treino vencido', tom: 'perigo' },
+    sem_treino: { texto: 'Sem treino', tom: 'alerta' },
+    vencendo: { texto: 'Treino vencendo', tom: 'alerta' },
+    justificado: { texto: 'Vencido, justificado', tom: 'neutro' },
+  }
+  const t = textoTreino[treino]
+  if (t) lista.push(t)
+  if (anamnese === 'atrasada') lista.push({ texto: 'Anamnese atrasada', tom: 'perigo' })
+  if (anamnese === 'pendente') lista.push({ texto: 'Anamnese pendente', tom: 'alerta' })
+  if (pedidosAbertos > 0) {
+    lista.push({ texto: pedidosAbertos === 1 ? 'Pediu ajuste' : `${pedidosAbertos} pedidos de ajuste`, tom: 'info' })
+  }
+  const peso: Record<Tom, number> = { perigo: 0, alerta: 1, info: 2, neutro: 3, sucesso: 4 }
+  return lista.sort((a, b) => peso[a.tom] - peso[b.tom])
 }
 
 /** Quanto menor, mais urgente. Ordena a lista do personal: o que exige ação primeiro. */

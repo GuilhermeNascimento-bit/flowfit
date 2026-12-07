@@ -8,6 +8,10 @@ const formatoDataHora = new Intl.DateTimeFormat('pt-BR', {
 const formatoDia = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' })
 
 export const formatarData = (iso: string | Date) => formatoData.format(new Date(iso))
+
+const formatoExtenso = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'long', day: 'numeric', month: 'long' })
+/** "segunda-feira, 7 de dezembro" */
+export const formatarDiaExtenso = (d: string | Date) => formatoExtenso.format(new Date(d))
 export const formatarDataHora = (iso: string | Date) => formatoDataHora.format(new Date(iso)).replace(',', '')
 
 /** Dia do calendário em São Paulo, como número de dias desde 1970 (para comparar datas sem horário). */
@@ -19,6 +23,20 @@ function diaEmSaoPaulo(d: Date) {
 /** Quantos dias de calendário (em São Paulo) faltam até `alvo`. Negativo = já passou. */
 export function diasAte(alvo: string | Date, agora: Date = new Date()) {
   return diaEmSaoPaulo(new Date(alvo)) - diaEmSaoPaulo(agora)
+}
+
+const formatoDiaMes = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' })
+
+/** Quando algo aconteceu, curto: "agora", "há 5 min", "há 3 h", "ontem", "há 4 dias", "02/11". */
+export function descreverQuando(iso: string | Date, agora: Date = new Date()) {
+  const minutos = Math.floor((agora.getTime() - new Date(iso).getTime()) / 60_000)
+  if (minutos < 1) return 'agora'
+  if (minutos < 60) return `há ${minutos} min`
+  const dias = -diasAte(iso, agora)
+  if (dias === 0) return `há ${Math.floor(minutos / 60)} h`
+  if (dias === 1) return 'ontem'
+  if (dias < 7) return `há ${dias} dias`
+  return formatoDiaMes.format(new Date(iso))
 }
 
 /** "vence hoje", "vence em 3 dias", "venceu há 2 dias"... */

@@ -12,7 +12,7 @@ export interface AlunoLista {
   codigo: string
   personalId: string | null
   personalNome: string | null
-  treino: (TreinoResumo & { id: string }) | null
+  treino: (TreinoResumo & { id: string; inicio_em: string }) | null
   pedidosAbertos: number
   anamnese: StatusAnamnese
 }
@@ -36,7 +36,7 @@ export async function carregarAlunos() {
   const [alunosRes, pendencias, avisoDias] = await Promise.all([
     supabase
       .from('aluno')
-      .select(`id, nome, codigo_externo, personal_id, ${PERSONAL}, treino(id, vence_em, justificativa(status)), pedido_ajuste(status)`)
+      .select(`id, nome, codigo_externo, personal_id, ${PERSONAL}, treino(id, inicio_em, vence_em, justificativa(status)), pedido_ajuste(status)`)
       .eq('status', 'ativo')
       .eq('treino.ativo', true)
       .order('nome'),
@@ -53,7 +53,7 @@ export async function carregarAlunos() {
       codigo: a.codigo_externo,
       personalId: a.personal_id,
       personalNome: a.personal?.nome ?? null,
-      treino: t ? { id: t.id, vence_em: t.vence_em, justificativa: t.justificativa[0] ?? null } : null,
+      treino: t ? { id: t.id, inicio_em: t.inicio_em, vence_em: t.vence_em, justificativa: t.justificativa[0] ?? null } : null,
       pedidosAbertos: a.pedido_ajuste.filter((p) => p.status === 'aberto').length,
       anamnese: statusAnamnese(pendencias.get(a.id)),
     }

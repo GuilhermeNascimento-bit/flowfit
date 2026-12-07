@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { destinoAviso, textoAviso } from '../../lib/avisos'
-import { formatarDataHora } from '../../lib/datas'
+import { descreverQuando, formatarDataHora } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
 import { useCarregar } from '../../lib/useCarregar'
 import { carregarAvisos, marcarAvisosLidos } from './dados'
@@ -24,20 +24,24 @@ export default function Avisos({ usuarioId, nomes }: { usuarioId: string; nomes:
   }
 
   return (
-    <section className="cartao avisos" aria-labelledby="titulo-avisos">
+    <section className="avisos" aria-labelledby="titulo-avisos">
       <div className="avisos-topo">
-        <h2 id="titulo-avisos">Avisos ({avisos.dados.length})</h2>
-        <button className="botao fantasma" onClick={() => void marcarTodos()}>Marcar como lidos</button>
+        <h2 id="titulo-avisos">Avisos <span className="contador numero">{avisos.dados.length}</span></h2>
+        <button className="botao fantasma pequeno" onClick={() => void marcarTodos()}>Marcar como lidos</button>
       </div>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      <ul className="lista">
+      <ul className="linhas-avisos">
         {avisos.dados.map((a) => {
           const destino = destinoAviso(a.dados)
           const texto = textoAviso(a.tipo, a.dados, nomes)
+          const quando = (
+            <time dateTime={a.criado_em} title={formatarDataHora(a.criado_em)}>{descreverQuando(a.criado_em)}</time>
+          )
           return (
             <li key={a.id}>
-              {destino ? <Link to={destino}>{texto}</Link> : texto}
-              <div className="texto-suave lista-detalhe">{formatarDataHora(a.criado_em)}</div>
+              {destino
+                ? <Link to={destino} className="linha-aviso"><span>{texto}</span>{quando}</Link>
+                : <span className="linha-aviso"><span>{texto}</span>{quando}</span>}
             </li>
           )
         })}

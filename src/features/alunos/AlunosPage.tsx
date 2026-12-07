@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import Anel from '../../components/Anel'
 import Etiqueta from '../../components/Etiqueta'
 import { descreverVencimento } from '../../lib/datas'
 import { useCarregar } from '../../lib/useCarregar'
 import { useUsuario } from '../auth/sessao'
 import Avisos from './Avisos'
 import { carregarAlunos, type AlunoLista } from './dados'
-import { prioridade, ROTULO_ANAMNESE, ROTULO_TREINO, statusTreino } from './status'
+import { cicloTreino, pendenciasAluno, prioridade, statusTreino, type StatusTreino } from './status'
 
 export default function AlunosPage() {
   const usuario = useUsuario()
@@ -28,7 +29,10 @@ export default function AlunosPage() {
 
   return (
     <div className="pilha">
-      <h1>{ehGerente ? 'Alunos' : 'Meus alunos'}</h1>
+      <div className="titulo-pagina">
+        <h1>{ehGerente ? 'Alunos' : 'Meus alunos'}</h1>
+        {lista.dados && <span className="titulo-contagem numero">{lista.dados.alunos.length}</span>}
+      </div>
 
       {!ehGerente && <Avisos usuarioId={usuario.id} nomes={nomes} />}
 
@@ -38,16 +42,13 @@ export default function AlunosPage() {
         <>
           <input className="busca" type="search" placeholder="Buscar por nome ou código" aria-label="Buscar aluno"
             value={busca} onChange={(e) => setBusca(e.target.value)} />
-          <p className="texto-suave resumo-lista">
-            {ordenados.length} {ordenados.length === 1 ? 'aluno' : 'alunos'} · os que precisam de ação aparecem primeiro
-          </p>
           {ordenados.length === 0 ? (
-            <div className="cartao texto-suave">Nenhum aluno encontrado.</div>
+            <p className="vazio">{busca ? `Ninguém com “${busca.trim()}”.` : 'Nenhum aluno ativo.'}</p>
           ) : (
-            <ul className="cartoes-alunos">
+            <ul className="linhas-alunos">
               {ordenados.map((a) => (
                 <li key={a.id}>
-                  <CartaoAluno aluno={a} statusTreinoAtual={a.statusTreino} mostrarPersonal={ehGerente} />
+                  <LinhaAluno aluno={a} status={a.statusTreino} mostrarPersonal={ehGerente} />
                 </li>
               ))}
             </ul>
@@ -60,30 +61,35 @@ export default function AlunosPage() {
   )
 }
 
-function CartaoAluno({ aluno, statusTreinoAtual, mostrarPersonal }: {
+function LinhaAluno({ aluno, status, mostrarPersonal }: {
   aluno: AlunoLista
-  statusTreinoAtual: ReturnType<typeof statusTreino>
+  status: StatusTreino
   mostrarPersonal: boolean
 }) {
-  const rotuloTreino = ROTULO_TREINO[statusTreinoAtual]
-  const rotuloAnamnese = ROTULO_ANAMNESE[aluno.anamnese]
+  const ciclo = cicloTreino(aluno.treino, status)
+  const pendencias = pendenciasAluno(status, aluno.anamnese, aluno.pedidosAbertos)
+  const vencimento = aluno.treino ? `Treino ${descreverVencimento(aluno.treino.vence_em)}` : 'Ainda sem treino'
+
   return (
-    <Link to={`/alunos/${aluno.id}`} className="cartao cartao-aluno">
-      <div className="cartao-aluno-topo">
-        <strong>{aluno.nome}</strong>
-        <span className="texto-suave">cód. {aluno.codigo}</span>
-      </div>
-      <div className="etiquetas">
-        <Etiqueta tom={rotuloTreino.tom}>{rotuloTreino.texto}</Etiqueta>
-        <Etiqueta tom={rotuloAnamnese.tom}>{rotuloAnamnese.texto}</Etiqueta>
-        {aluno.pedidosAbertos > 0 && (
-          <Etiqueta tom="alerta">{aluno.pedidosAbertos} {aluno.pedidosAbertos === 1 ? 'pedido' : 'pedidos'} de ajuste</Etiqueta>
-        )}
-      </div>
-      <div className="texto-suave lista-detalhe">
-        {aluno.treino ? `Treino ${descreverVencimento(aluno.treino.vence_em)}` : 'Ainda sem treino'}
-        {mostrarPersonal && <> · {aluno.personalNome ?? <strong className="texto-alerta">sem personal</strong>}</>}
-      </div>
+    <Link to={`/alunos/${aluno.id}`} className="linha-aluno">
+      <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={40} rotulo={vencimento}>
+        {ciclo.diasRestantes ?? ''}
+      </Anel>
+      <span className="linha-aluno-corpo">
+        <span className="linha-aluno-nome">{aluno.nome}</span>
+        <span className="linha-aluno-detalhe">
+          {pendencias.map((p) => <Etiqueta key={p.texto} tom={p.tom}>{p.texto}</Etiqueta>)}
+          {/* O prazo só some quando não há treino (a etiqueta "Sem treino" já diz tudo). */}
+          {aluno.treino && <span className="texto-suave">{descreverVencimento(aluno.treino.vence_em)}</span>}
+          {!aluno.treino && pendencias.length === 0 && <span className="texto-suave">{vencimento}</span>}
+        </span>
+      </span>
+      <span className="linha-aluno-lado">
+        <span className="numero texto-suave">{aluno.codigo}</span>
+        {mostrarPersonal && (aluno.personalNome
+          ? <span className="texto-suave">{aluno.personalNome}</span>
+          : <span className="texto-alerta">Sem personal</span>)}
+      </span>
     </Link>
   )
 }

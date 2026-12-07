@@ -10,18 +10,18 @@ function aluno(parcial: Partial<AlunoLista>): AlunoLista {
   n += 1
   return {
     id: `a${n}`, nome: `Aluno ${n}`, codigo: String(n), personalId: 'p1', personalNome: 'P1',
-    treino: { id: `t${n}`, vence_em: em(30), justificativa: null }, pedidosAbertos: 0, anamnese: 'concluida',
+    treino: { id: `t${n}`, inicio_em: em(30 - 60), vence_em: em(30), justificativa: null }, pedidosAbertos: 0, anamnese: 'concluida',
     ...parcial,
   }
 }
 
 const alunos = comStatus([
   aluno({}), // em dia
-  aluno({ treino: { id: 'x', vence_em: em(-2), justificativa: null } }), // vencido
-  aluno({ treino: { id: 'y', vence_em: em(-2), justificativa: { status: 'registrada' } } }), // justificado
-  aluno({ treino: { id: 'z', vence_em: em(-2), justificativa: { status: 'contestada' } }, personalId: 'p2' }),
+  aluno({ treino: { id: 'x', inicio_em: em(-2 - 60), vence_em: em(-2), justificativa: null } }), // vencido
+  aluno({ treino: { id: 'y', inicio_em: em(-2 - 60), vence_em: em(-2), justificativa: { status: 'registrada' } } }), // justificado
+  aluno({ treino: { id: 'z', inicio_em: em(-2 - 60), vence_em: em(-2), justificativa: { status: 'contestada' } }, personalId: 'p2' }),
   aluno({ anamnese: 'atrasada', treino: null, personalId: null, personalNome: null }),
-  aluno({ treino: { id: 'w', vence_em: em(3), justificativa: null } }), // vencendo
+  aluno({ treino: { id: 'w', inicio_em: em(3 - 60), vence_em: em(3), justificativa: null } }), // vencendo
 ], 7, agora)
 
 describe('calcularPendencias', () => {

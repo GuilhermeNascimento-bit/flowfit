@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { descreverVencimento, diasAte, formatarData, formatarDataHora } from './datas'
+import { descreverQuando, descreverVencimento, diasAte, formatarData, formatarDataHora } from './datas'
 
 describe('formatação no fuso de São Paulo', () => {
   it('mostra a data local, não a UTC', () => {
@@ -31,5 +31,23 @@ describe('descreverVencimento', () => {
     ['2026-12-02T15:00:00Z', 'venceu há 5 dias'],
   ])('%s => %s', (vence, texto) => {
     expect(descreverVencimento(vence, agora)).toBe(texto)
+  })
+})
+
+describe('descreverQuando', () => {
+  // 07/12 às 15:00 em São Paulo (18:00 UTC)
+  const agora = new Date('2026-12-07T18:00:00Z')
+  it('minutos e horas no mesmo dia', () => {
+    expect(descreverQuando('2026-12-07T17:59:40Z', agora)).toBe('agora')
+    expect(descreverQuando('2026-12-07T17:55:00Z', agora)).toBe('há 5 min')
+    expect(descreverQuando('2026-12-07T14:30:00Z', agora)).toBe('há 3 h')
+  })
+  it('usa o dia de São Paulo, não o de UTC', () => {
+    // 07/12 01:00 UTC = 06/12 22:00 em São Paulo: foi ontem, mesmo tendo só 17 h
+    expect(descreverQuando('2026-12-07T01:00:00Z', agora)).toBe('ontem')
+  })
+  it('dias e depois a data', () => {
+    expect(descreverQuando('2026-12-03T18:00:00Z', agora)).toBe('há 4 dias')
+    expect(descreverQuando('2026-11-02T18:00:00Z', agora)).toBe('02/11')
   })
 })
