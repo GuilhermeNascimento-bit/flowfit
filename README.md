@@ -4,6 +4,28 @@ Camada de controle da equipe de personal trainers para academias. Garante que **
 
 Projeto de aprendizado e portfólio. As regras de negócio e de segurança estão descritas em [CLAUDE.md](CLAUDE.md).
 
+## O que faz
+
+| Perfil | Onde | Principais telas |
+|---|---|---|
+| Recepção | web | cadastro do aluno com pré-anamnese e consentimento LGPD; o aluno já sai atribuído a um personal |
+| Personal | web, pensado para celular | meus alunos por prioridade, anamnese, montar/renovar treino, justificar treino vencido, link do aluno |
+| Gerente | web | painel da equipe, disponibilidade e redistribuição, troca de personal, importação da catraca, auditoria, regras da academia |
+| Aluno | link com token, sem login | treino atual, avisos de vencimento, pedido de ajuste |
+
+### Regras de negócio (todas com teste)
+
+| Regra | Onde está | Teste |
+|---|---|---|
+| Atribuição justa: personal disponível com menos alunos; empate pela atribuição mais antiga; com lock | `_escolher_personal`, `cadastrar_aluno` | `supabase/tests/atribuicao.test.ts` |
+| Prazo da anamnese configurável; atrasada vai para o painel | `pendencias_anamnese`, `gerar_avisos` | `anamnese.test.ts` |
+| Ciclo do treino: validade, aviso antes, histórico ao renovar | `salvar_treino`, `gerar_avisos` | `treino.test.ts` |
+| Justificativa "não encontrei o aluno" conferida pela catraca → contestada | `justificar_treino_vencido` | `justificativa.test.ts` |
+| Aluno sempre avisado do vencimento, mesmo com justificativa | `gerar_avisos` | `treino.test.ts` |
+| Auditoria de leitura/alteração de anamnese e de treino/justificativa | `_auditar`, `ler_anamnese` | `anamnese.test.ts`, `reatribuicao.test.ts` |
+| Importação da catraca idempotente | `importar_acessos`, `src/adapters/catraca` | `catraca.test.ts`, `csv.test.ts` |
+| Isolamento entre academias e RLS | `20261207000200_seguranca.sql` | `isolamento.test.ts`, `token.test.ts` |
+
 ## Stack
 
 - React + Vite + TypeScript, React Router
@@ -52,7 +74,8 @@ src/
   adapters/      integrações trocáveis (ex.: importação da catraca)
 supabase/
   migrations/    esquema, RLS e funções SQL versionados
-  seed.sql       dados de desenvolvimento
+  seed.sql       dados de demonstração (datas relativas a hoje)
+  demo/          arquivo CSV de exemplo para a tela da catraca
   tests/         testes de integração (regras de negócio e RLS)
 ```
 
@@ -62,3 +85,55 @@ supabase/
 - Chaves ficam em `.env.local` (ignorado pelo git). O front usa só a anon key; a segurança vem do RLS.
 - Anamnese não tem policy de leitura: só sai pela RPC `ler_anamnese`, que grava auditoria.
 - Datas de teste (`p_agora`) só valem em sessão direta do `postgres`; pela API são ignoradas.
+
+## Apresentação (local)
+
+### Antes de começar
+
+1. Abra o Docker Desktop e espere ficar "running".
+2. No terminal, na pasta do projeto:
+
+```bash
+npm run db:start   # se o Supabase não estiver de pé
+npm run db:reset   # dados de demonstração zerados, com datas relativas a hoje
+npm run dev        # abra http://localhost:5173
+```
+
+3. Confira que o `.env.local` tem `VITE_MODO_DEMO=true`: a tela de login mostra botões "entrar como...".
+
+Rode o `db:reset` sempre no dia da apresentação: o seed calcula vencimentos a partir da data atual (a Joana sempre "vence em 3 dias").
+
+Contas do seed (senha `senha123`): `gerente@demo.local`, `recepcao@demo.local`, `ana@demo.local`, `bruno@demo.local`, `carla@demo.local` (indisponível).
+
+### Roteiro (≈ 10 minutos)
+
+**1. O problema (1 min).** O sistema de gestão (EVO, Pacto) cuida de matrícula e cobrança, mas ninguém controla se o aluno recebeu anamnese e treino, nem se o treino venceu. O Flowfit é essa camada.
+
+**2. Gerente: o painel (2 min).** Entre como *Gerente*.
+- Os números do topo são o que precisa de ação hoje: 1 justificativa contestada, 1 treino vencido sem justificativa, 1 anamnese atrasada, 1 aluno sem personal, 1 treino vencendo.
+- Mostre o **Marcos Souza** em "contestadas": a Ana justificou "não encontrei o aluno", mas a catraca registrou entrada dele depois do vencimento. O sistema marca sozinho.
+- Mostre a **carga da equipe** no fim da página.
+
+**3. Recepção: cadastro (1,5 min).** Saia e entre como *Recepção*. Cadastre um aluno novo (qualquer código, ex.: `2001`), com o consentimento marcado. A tela mostra para qual personal ele foi: o de menos alunos entre os disponíveis. A Carla está indisponível e nunca recebe.
+
+**4. Personal no celular (2,5 min).** Abra o DevTools (F12 → modo celular) e entre como *Personal (Ana)*.
+- A lista vem ordenada por prioridade: vencido, anamnese atrasada, vencendo.
+- Abra o aluno recém-cadastrado: faça a anamnese (a leitura fica registrada na auditoria) e monte um treino.
+- Abra a **Joana Lima**, veja o pedido de ajuste e clique em **Gerar link**.
+
+**5. Aluno pelo link (1 min).** Abra o link numa janela anônima, sem login: treino, aviso "vence em 3 dias" e pedido de ajuste. Não há nada da anamnese. Volte na Ana e clique em **Revogar link**: recarregue a janela anônima e o link para de funcionar.
+
+**6. Gerente: equipe, catraca e auditoria (2 min).** Entre como *Gerente*.
+- **Equipe:** marque o Bruno como indisponível. A tela pergunta se mantém ou redistribui os alunos dele. Mostre e cancele (ou redistribua).
+- **Catraca:** importe `supabase/demo/catraca-exemplo.csv`. O resumo mostra importados, duplicados, código sem aluno e linha inválida. Importe de novo: nada duplica.
+- **Auditoria:** quem leu a anamnese, quem salvou treino, quem trocou personal. Sem nenhum dado de saúde.
+
+**Fechamento.** As regras moram no banco (Postgres + RLS + funções), não no front: mesmo chamando a API direto, um personal não lê aluno de outro, ninguém forja datas e a anamnese só sai por uma função auditada. São 136 testes automatizados (`npm test` e `npm run test:db`).
+
+### Se algo der errado
+
+| Sintoma | Solução |
+|---|---|
+| "Sem conexão com o servidor" | Docker fechado ou Supabase parado: abra o Docker e rode `npm run db:start` |
+| Dados bagunçados de um ensaio | `npm run db:reset` |
+| Login sem botões de demo | `VITE_MODO_DEMO=true` no `.env.local` e reinicie o `npm run dev` |
