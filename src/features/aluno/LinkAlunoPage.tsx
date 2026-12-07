@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import Etiqueta from '../../components/Etiqueta'
+import Marca from '../../components/Marca'
 import { descreverVencimento, formatarData, formatarDataHora } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
@@ -28,8 +29,8 @@ export default function LinkAlunoPage() {
 
   return (
     <div className="app">
-      <header className="cabecalho">
-        <span className="marca">Flowfit</span>
+      <header className="topo">
+        <Marca />
       </header>
       <main className="conteudo pilha">
         {pagina.carregando && !pagina.dados && <p className="texto-suave" aria-busy="true">Carregando seu treino…</p>}

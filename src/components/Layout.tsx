@@ -1,13 +1,23 @@
-import { useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useSessao, useUsuario } from '../features/auth/sessao'
 import { MENU, NOME_PERFIL } from '../lib/perfil'
 import { aplicarTema, lerTema, proximoTema, ROTULO_TEMA } from '../lib/tema'
+import Marca from './Marca'
 
+/**
+ * Estrutura das telas logadas.
+ * Com mais de um item no menu (gerente): barra lateral no desktop, menu recolhível no celular.
+ * Com um item só (personal, recepção): só a barra do topo, que é o que cabe bem no celular.
+ */
 export default function Layout() {
   const usuario = useUsuario()
   const { sair } = useSessao()
   const [tema, setTema] = useState(lerTema)
+  const [menuAberto, setMenuAberto] = useState(false)
+  const botaoMenu = useRef<HTMLButtonElement>(null)
+  const itens = MENU[usuario.perfil]
+  const comLateral = itens.length > 1
 
   function trocarTema() {
     const novo = proximoTema(tema)
@@ -15,35 +25,83 @@ export default function Layout() {
     setTema(novo)
   }
 
+  // Esc fecha o menu do celular e devolve o foco ao botão que o abriu.
+  function aoTeclar(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menuAberto) {
+      setMenuAberto(false)
+      botaoMenu.current?.focus()
+    }
+  }
+
+  const botaoTema = (
+    <button className="botao fantasma botao-icone" onClick={trocarTema} title={ROTULO_TEMA[tema]} aria-label={ROTULO_TEMA[tema]}>
+      <IconeTema tema={tema} />
+    </button>
+  )
+
   return (
-    <div className="app">
-      <header className="cabecalho">
-        <div className="cabecalho-topo">
-          <div>
-            <span className="marca">Flowfit</span>
-            <span className="texto-suave"> · {usuario.academiaNome}</span>
-          </div>
-          <div className="cabecalho-acoes">
-            <span className="texto-suave quem">
-              {usuario.nome} · {NOME_PERFIL[usuario.perfil]}
-            </span>
-            <button className="botao fantasma" onClick={trocarTema} title={ROTULO_TEMA[tema]} aria-label={ROTULO_TEMA[tema]}>
-              {tema === 'escuro' ? '☾' : tema === 'claro' ? '☀' : '◐'}
-            </button>
-            <button className="botao fantasma" onClick={() => void sair()}>Sair</button>
-          </div>
+    <div className={comLateral ? 'app com-lateral' : 'app'}>
+      <a className="pular" href="#conteudo">Pular para o conteúdo</a>
+      <header className="topo" onKeyDown={aoTeclar}>
+        <div className="topo-marca">
+          <Marca />
+          <span className="topo-academia">{usuario.academiaNome}</span>
         </div>
-        {MENU[usuario.perfil].length > 1 && (
-          <nav className="nav" aria-label="Principal">
-            {MENU[usuario.perfil].map((item) => (
-              <NavLink key={item.rota} to={item.rota}>{item.rotulo}</NavLink>
+
+        {comLateral && (
+          <button ref={botaoMenu} className="botao fantasma topo-menu" aria-expanded={menuAberto} aria-controls="menu-principal"
+            onClick={() => setMenuAberto((v) => !v)}>
+            {menuAberto ? 'Fechar' : 'Menu'}
+          </button>
+        )}
+
+        {comLateral && (
+          <nav id="menu-principal" className={menuAberto ? 'menu aberto' : 'menu'} aria-label="Principal">
+            {itens.map((item) => (
+              <NavLink key={item.rota} to={item.rota} onClick={() => setMenuAberto(false)}>{item.rotulo}</NavLink>
             ))}
           </nav>
         )}
+
+        <div className={menuAberto ? 'topo-usuario aberto' : 'topo-usuario'}>
+          <span className="quem">
+            <span className="quem-nome">{usuario.nome}</span>
+            <span className="quem-perfil">{NOME_PERFIL[usuario.perfil]}</span>
+          </span>
+          <span className="topo-acoes">
+            {botaoTema}
+            <button className="botao fantasma" onClick={() => void sair()}>Sair</button>
+          </span>
+        </div>
       </header>
-      <main className="conteudo">
+      <main id="conteudo" className="conteudo" tabIndex={-1}>
         <Outlet />
       </main>
     </div>
+  )
+}
+
+function IconeTema({ tema }: { tema: ReturnType<typeof lerTema> }) {
+  // Meia lua = automático, sol = claro, lua = escuro.
+  if (tema === 'claro') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <circle cx="12" cy="12" r="4.5" />
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+      </svg>
+    )
+  }
+  if (tema === 'escuro') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
+    </svg>
   )
 }

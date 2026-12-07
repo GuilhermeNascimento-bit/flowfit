@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import Marca from '../../components/Marca'
 import { mensagemDeErro } from '../../lib/erros'
 import { useSessao } from './sessao'
 
@@ -45,10 +46,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="tela-centro">
-      <div className="cartao login">
-        <h1 className="marca">Flowfit</h1>
-        <p className="texto-suave">Gestão da equipe de personal trainers</p>
+    <main className="tela-login">
+      <div className="login">
+        <Marca tamanho={28} />
+        <h1>Entrar</h1>
 
         <form onSubmit={aoEnviar} className="pilha">
           <label className="campo">
@@ -68,16 +69,20 @@ export default function LoginPage() {
         </form>
 
         {MODO_DEMO && (
-          <section className="demo">
-            <p className="texto-suave">Versão de demonstração. Entrar como:</p>
-            <div className="grade-botoes">
+          <section className="demo" aria-labelledby="titulo-demo">
+            <h2 id="titulo-demo">Contas de demonstração</h2>
+            <ul className="contas-demo">
               {CONTAS_DEMO.map((c) => (
-                <button key={c.email} type="button" className="botao secundario" disabled={enviando}
-                  onClick={() => void fazerLogin(c.email, SENHA_DEMO)}>
-                  {c.rotulo}
-                </button>
+                <li key={c.email}>
+                  <button type="button" className="conta-demo" disabled={enviando}
+                    onClick={() => void fazerLogin(c.email, SENHA_DEMO)}>
+                    <span className="conta-demo-perfil">{c.rotulo}</span>
+                    <span className="conta-demo-email">{c.email}</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
+            <p className="texto-suave">Senha de todas: <code>{SENHA_DEMO}</code></p>
           </section>
         )}
       </div>
