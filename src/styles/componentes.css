@@ -280,3 +280,25 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .pedido p { margin: 0; }
 .pedido .botao { margin-top: var(--espaco-2); }
+
+/* Gerente ----------------------------------------------------------------- */
+.indicadores { display: grid; gap: var(--espaco-2); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.indicador { display: flex; flex-direction: column; gap: var(--espaco-1); text-decoration: none; color: inherit; }
+a.indicador:hover { border-color: var(--cor-primaria); }
+.indicador-valor { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+.indicador-valor.perigo { color: var(--cor-perigo); }
+.indicador-valor.alerta { color: var(--cor-alerta); }
+.indicador-rotulo { font-size: 0.875rem; color: var(--cor-texto-suave); }
+.texto-perigo { color: var(--cor-perigo); }
+
+.linha-equipe { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
+.pergunta { border-left: 4px solid var(--cor-alerta); }
+.pergunta p, .pergunta h2 { margin: 0; }
+.linha-form { display: flex; gap: var(--espaco-2); align-items: flex-end; flex-wrap: wrap; }
+.linha-form .campo { flex: 1 1 220px; }
+.filtro { max-width: 280px; }
+
+.resumo-importacao { margin: 0; align-self: stretch; display: grid; gap: var(--espaco-2); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.resumo-importacao dt { font-size: 0.875rem; color: var(--cor-texto-suave); }
+.resumo-importacao dd { margin: 0; font-size: 1.5rem; font-weight: 700; }
+code { font-size: 0.875em; background: var(--cor-fundo); padding: 0 4px; border-radius: 4px; }

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Etiqueta from '../../components/Etiqueta'
-import { textoAviso, destinoAviso } from '../../lib/avisos'
-import { descreverVencimento, formatarDataHora } from '../../lib/datas'
-import { mensagemDeErro } from '../../lib/erros'
+import { descreverVencimento } from '../../lib/datas'
 import { useCarregar } from '../../lib/useCarregar'
 import { useUsuario } from '../auth/sessao'
-import { carregarAlunos, carregarAvisos, marcarAvisosLidos, type AlunoLista } from './dados'
+import Avisos from './Avisos'
+import { carregarAlunos, type AlunoLista } from './dados'
 import { prioridade, ROTULO_ANAMNESE, ROTULO_TREINO, statusTreino } from './status'
 
 export default function AlunosPage() {
@@ -86,44 +85,5 @@ function CartaoAluno({ aluno, statusTreinoAtual, mostrarPersonal }: {
         {mostrarPersonal && <> · {aluno.personalNome ?? <strong className="texto-alerta">sem personal</strong>}</>}
       </div>
     </Link>
-  )
-}
-
-function Avisos({ usuarioId, nomes }: { usuarioId: string; nomes: Map<string, string> }) {
-  const avisos = useCarregar(() => carregarAvisos(usuarioId), usuarioId)
-  const [erro, setErro] = useState<string | null>(null)
-
-  if (!avisos.dados || avisos.dados.length === 0) return null
-
-  async function marcarTodos() {
-    setErro(null)
-    try {
-      await marcarAvisosLidos(avisos.dados!.map((a) => a.id))
-      avisos.recarregar()
-    } catch (e) {
-      setErro(mensagemDeErro(e))
-    }
-  }
-
-  return (
-    <section className="cartao avisos" aria-labelledby="titulo-avisos">
-      <div className="avisos-topo">
-        <h2 id="titulo-avisos">Avisos ({avisos.dados.length})</h2>
-        <button className="botao fantasma" onClick={() => void marcarTodos()}>Marcar como lidos</button>
-      </div>
-      {erro && <p className="erro" role="alert">{erro}</p>}
-      <ul className="lista">
-        {avisos.dados.map((a) => {
-          const destino = destinoAviso(a.dados)
-          const texto = textoAviso(a.tipo, a.dados, nomes)
-          return (
-            <li key={a.id}>
-              {destino ? <Link to={destino}>{texto}</Link> : texto}
-              <div className="texto-suave lista-detalhe">{formatarDataHora(a.criado_em)}</div>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
   )
 }

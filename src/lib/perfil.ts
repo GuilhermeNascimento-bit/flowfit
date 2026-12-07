@@ -25,7 +25,11 @@ export const MENU: Record<Perfil, ItemMenu[]> = {
   gerente: [
     { rota: '/painel', rotulo: 'Painel' },
     { rota: '/alunos', rotulo: 'Alunos' },
+    { rota: '/equipe', rotulo: 'Equipe' },
     { rota: '/cadastro', rotulo: 'Cadastrar aluno' },
+    { rota: '/catraca', rotulo: 'Catraca' },
+    { rota: '/auditoria', rotulo: 'Auditoria' },
+    { rota: '/regras', rotulo: 'Regras' },
   ],
   personal: [{ rota: '/alunos', rotulo: 'Meus alunos' }],
   recepcao: [{ rota: '/cadastro', rotulo: 'Cadastrar aluno' }],

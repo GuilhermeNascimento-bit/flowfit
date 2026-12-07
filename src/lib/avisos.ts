@@ -18,6 +18,7 @@ export function textoAviso(tipo: string, dadosJson: unknown, nomes: Map<string, 
     case 'anamnese_atrasada': return `Anamnese de ${aluno} está atrasada.`
     case 'treino_vencendo': return `Treino de ${aluno} vence em breve.`
     case 'treino_vencido': return `Treino de ${aluno} venceu.`
+    case 'aluno_reatribuido': return `${aluno} agora está com outro personal.`
     case 'pedido_ajuste': return `${aluno} pediu ajuste no treino.`
     case 'justificativa_contestada': return `Justificativa contestada: ${aluno} passou na catraca depois do vencimento.`
     default: return 'Novo aviso.'

@@ -7,6 +7,11 @@ import { SessaoProvider } from './features/auth/SessaoProvider'
 import CadastroPage from './features/recepcao/CadastroPage'
 import AlunoPage from './features/alunos/AlunoPage'
 import AlunosPage from './features/alunos/AlunosPage'
+import AuditoriaPage from './features/gerente/AuditoriaPage'
+import CatracaPage from './features/gerente/CatracaPage'
+import EquipePage from './features/gerente/EquipePage'
+import PainelPage from './features/gerente/PainelPage'
+import RegrasPage from './features/gerente/RegrasPage'
 
 function NaoEncontrada() {
   return (
@@ -30,7 +35,11 @@ const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
-          { path: 'painel', element: <EmConstrucao titulo="Painel da equipe" fase={5} /> },
+          { path: 'painel', element: <PainelPage /> },
+          { path: 'equipe', element: <EquipePage /> },
+          { path: 'catraca', element: <CatracaPage /> },
+          { path: 'auditoria', element: <AuditoriaPage /> },
+          { path: 'regras', element: <RegrasPage /> },
           { path: 'alunos', element: <AlunosPage /> },
           { path: 'alunos/:id', element: <AlunoPage /> },
           { path: 'cadastro', element: <CadastroPage /> },

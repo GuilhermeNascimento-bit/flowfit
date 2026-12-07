@@ -19,6 +19,8 @@ const MENSAGENS: Record<string, string> = {
   token_invalido: 'Link inválido ou expirado. Peça um novo ao seu personal.',
   mensagem_invalida: 'Escreva uma mensagem de até 1000 caracteres.',
   limite_pedidos_abertos: 'Você já tem 3 pedidos em aberto. Aguarde o personal responder.',
+  personal_invalido: 'Escolha um personal ativo desta academia.',
+  nenhum_personal_disponivel: 'Não há outro personal disponível para receber os alunos.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'E-mail ainda não confirmado.',
 }

@@ -6,6 +6,7 @@ import { carregarFicha } from './dados'
 import SecaoAnamnese from './SecaoAnamnese'
 import SecaoLink from './SecaoLink'
 import SecaoPedidos from './SecaoPedidos'
+import SecaoResponsavel from './SecaoResponsavel'
 import SecaoTreino from './SecaoTreino'
 
 /** Ficha do aluno. Personal responsável edita; gerente vê tudo e gera link. Quem decide de verdade são as RPCs. */
@@ -43,6 +44,7 @@ export default function AlunoPage() {
         <p className="texto-suave">Personal: {aluno.personalNome ?? <strong className="texto-alerta">sem personal</strong>}</p>
       </header>
 
+      {ehGerente && <SecaoResponsavel alunoId={aluno.id} personalAtual={aluno.personalId} aoMudar={ficha.recarregar} />}
       <SecaoTreino alunoId={aluno.id} treinos={treinos} avisoDias={avisoDias} podeEditar={ehResponsavel} aoMudar={ficha.recarregar} />
       <SecaoPedidos pedidos={pedidos} podeAtender={ehResponsavel || ehGerente} aoMudar={ficha.recarregar} />
       <SecaoAnamnese alunoId={aluno.id} status={anamnese.status} prazoEm={anamnese.prazoEm} podeEditar={ehResponsavel} aoSalvar={ficha.recarregar} />
