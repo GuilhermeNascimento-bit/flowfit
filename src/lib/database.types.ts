@@ -350,6 +350,9 @@ isOneToOne: false
 "_campos":
 { Args: { "p": Json }; Returns: (string)[]
                            },
+"_escolher_personal":
+{ Args: { "p_academia": string,"p_excluir": string }; Returns: string
+                           },
 "_ler_data_hora":
 { Args: { "p": string }; Returns: string
                            },
@@ -358,6 +361,9 @@ isOneToOne: false
                            },
 "_sem_permissao":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"_trocar_personal":
+{ Args: { "p_agora": string,"p_aluno": Omit<Database["public"]['Tables']["aluno"]['Row'], Database["public"]['Tables']["aluno"]['ComputedFields']>,"p_motivo": string,"p_novo": string,"p_por": string }; Returns: undefined
                            },
 "_usuario_atual":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -397,6 +403,11 @@ isOneToOne: false
 "ler_anamnese":
 { Args: { "p_agora"?: string,"p_aluno_id": string }; Returns: Json
                            },
+"listar_auditoria":
+{ Args: { "p_entidade"?: string,"p_limite"?: number }; Returns: {
+              "acao": string,"aluno_id": string,"aluno_nome": string,"criado_em": string,"detalhes": Json,"entidade": string,"id": number,"usuario_nome": string
+            }[]
+                           },
 "meu_perfil":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["perfil_usuario"]
                            },
@@ -413,6 +424,12 @@ isOneToOne: false
 { Args: { "p_agora"?: string }; Returns: {
               "aluno_id": string,"aluno_nome": string,"atrasada": boolean,"personal_id": string,"personal_nome": string,"prazo_em": string
             }[]
+                           },
+"reatribuir_aluno":
+{ Args: { "p_agora"?: string,"p_aluno_id": string,"p_personal_id": string }; Returns: undefined
+                           },
+"redistribuir_alunos":
+{ Args: { "p_agora"?: string,"p_personal_id": string }; Returns: number
                            },
 "revogar_token_aluno":
 { Args: { "p_aluno_id": string }; Returns: undefined
