@@ -59,4 +59,6 @@ supabase/
 ## Segurança
 
 - RLS ligado em todas as tabelas; isolamento por academia.
-- Chaves ficam em `.env.local` (ignorado pelo git). A `SUPABASE_SERVICE_ROLE_KEY` é usada só pelos testes, nunca pelo front.
+- Chaves ficam em `.env.local` (ignorado pelo git). O front usa só a anon key; a segurança vem do RLS.
+- Anamnese não tem policy de leitura: só sai pela RPC `ler_anamnese`, que grava auditoria.
+- Datas de teste (`p_agora`) só valem em sessão direta do `postgres`; pela API são ignoradas.
