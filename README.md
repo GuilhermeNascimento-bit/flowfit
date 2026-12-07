@@ -1,5 +1,7 @@
 # Flowfit
 
+[![CI](https://github.com/GuilhermeNascimento-bit/flowfit/actions/workflows/ci.yml/badge.svg)](https://github.com/GuilhermeNascimento-bit/flowfit/actions/workflows/ci.yml)
+
 Camada de controle da equipe de personal trainers para academias. Garante que **nenhum aluno fique sem anamnese e treino** e que **nenhum treino vencido passe sem o gestor saber**. Não substitui o sistema de gestão (EVO, Pacto), que segue cuidando de matrícula e financeiro.
 
 Projeto de aprendizado e portfólio. As regras de negócio e de segurança estão descritas em [CLAUDE.md](CLAUDE.md).
@@ -12,6 +14,12 @@ Projeto de aprendizado e portfólio. As regras de negócio e de segurança estã
 | Personal | web, pensado para celular | meus alunos por prioridade, anamnese, montar/renovar treino, justificar treino vencido, link do aluno |
 | Gerente | web | painel da equipe, disponibilidade e redistribuição, troca de personal, importação da catraca, auditoria, regras da academia |
 | Aluno | link com token, sem login | treino atual, avisos de vencimento, pedido de ajuste |
+
+| Painel do gerente | Justificativa contestada pela catraca |
+|---|---|
+| ![Painel do gerente com pendências da equipe](docs/prints/painel.png) | ![Justificativa "não encontrei o aluno" marcada como contestada](docs/prints/contestada.png) |
+| **Personal (celular)** | **Aluno pelo link** |
+| ![Lista de alunos do personal ordenada por prioridade](docs/prints/personal-lista.png) | ![Treino atual visto pelo aluno, sem login](docs/prints/aluno.png) |
 
 ### Regras de negócio (todas com teste)
 
@@ -77,6 +85,8 @@ supabase/
   seed.sql       dados de demonstração (datas relativas a hoje)
   demo/          arquivo CSV de exemplo para a tela da catraca
   tests/         testes de integração (regras de negócio e RLS)
+docs/prints/     capturas de tela usadas neste README
+.github/         CI (GitHub Actions)
 ```
 
 ## Segurança
@@ -85,6 +95,16 @@ supabase/
 - Chaves ficam em `.env.local` (ignorado pelo git). O front usa só a anon key; a segurança vem do RLS.
 - Anamnese não tem policy de leitura: só sai pela RPC `ler_anamnese`, que grava auditoria.
 - Datas de teste (`p_agora`) só valem em sessão direta do `postgres`; pela API são ignoradas.
+
+## Decisões técnicas
+
+- **Regras no banco, não no front.** Atribuição, prazos, contestação e auditoria são funções SQL (`security definer`). Qualquer cliente (web, futura API, WhatsApp) passa pelas mesmas regras, e o front não consegue pular nenhuma.
+- **Atribuição justa com lock.** O cadastro trava a linha da academia (`select ... for update`) antes de chamar `_escolher_personal`, então dois cadastros simultâneos não caem no mesmo personal. Há teste de concorrência para isso.
+- **Anamnese sem policy de leitura.** Nem o RLS libera `select` direto: o único caminho é a RPC `ler_anamnese`, que confere o vínculo e grava auditoria na mesma transação. Ler sem deixar rastro é impossível por construção.
+- **Token do aluno guardado como hash.** O link carrega um token aleatório longo; o banco guarda só o `sha256`. Um vazamento da tabela não abre nenhum treino, e revogar marca `revogado_em` (com auditoria), o que derruba o link na hora. A página do aluno usa `referrer: no-referrer` para o token não vazar em links externos.
+- **Tempo injetável nos testes.** As funções aceitam `p_agora` para testar vencimentos sem esperar 60 dias, mas só honram o parâmetro na sessão do `postgres`. Pela API, vale sempre `now()`.
+- **Adaptadores nas bordas.** A catraca entra por `src/adapters/catraca` (hoje CSV) e as notificações por `notificar(...)` (hoje uma tabela). Trocar por API do EVO ou WhatsApp não mexe nas regras.
+- **Testes contra o Postgres real.** As regras são testadas em integração com o Supabase local (também no CI), não com mocks, porque o que importa é o comportamento do RLS e das transações.
 
 ## Apresentação (local)
 
