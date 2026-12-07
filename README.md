@@ -107,7 +107,7 @@ docs/prints/     capturas de tela usadas neste README
 - **Token do aluno guardado como hash.** O link carrega um token aleatório longo; o banco guarda só o `sha256`. Um vazamento da tabela não abre nenhum treino, e revogar marca `revogado_em` (com auditoria), o que derruba o link na hora. A página do aluno usa `referrer: no-referrer` para o token não vazar em links externos.
 - **Tempo injetável nos testes.** As funções aceitam `p_agora` para testar vencimentos sem esperar 60 dias, mas só honram o parâmetro na sessão do `postgres`. Pela API, vale sempre `now()`.
 - **Adaptadores nas bordas.** A catraca entra por `src/adapters/catraca` (hoje CSV) e as notificações por `notificar(...)` (hoje uma tabela). Trocar por API do EVO ou WhatsApp não mexe nas regras.
-- **Catraca virtual pelo mesmo caminho da catraca real.** Um rosto reconhecido grava em `acesso` (origem `catraca_virtual`), a mesma tabela da importação. A regra 4 (justificativa contestada) não sabe de onde veio a entrada, e há teste provando isso.
+- **Catraca virtual pelo mesmo caminho da catraca real.** Reconhecer o rosto só libera a catraca por 20 segundos; a passagem grava em `acesso` (origem `catraca_virtual`), a mesma tabela da importação, com o horário em que a pessoa passou. A regra 4 (justificativa contestada) não sabe de onde veio a entrada, e há teste provando que reconhecer sem passar não conta.
 - **Testes contra o Postgres real.** As regras são testadas em integração com o Supabase local (também no CI), não com mocks, porque o que importa é o comportamento do RLS e das transações.
 
 ## Apresentação (local)
@@ -154,11 +154,12 @@ Contas do seed (senha `senha123`): `gerente@demo.local`, `recepcao@demo.local`, 
 
 **7. Catraca virtual (2 min, opcional, precisa de webcam).**
 - Como *Recepção*, abra **Biometria**, escolha a **Joana Lima**, marque o consentimento e clique em **Capturar rosto** com você na frente da câmera.
-- Entre como *Gerente* e abra **Catraca virtual**: ao olhar para a câmera aparece "Acesso liberado · Joana Lima" e a entrada é gravada.
+- Entre como *Gerente* e abra **Catraca virtual**: ao olhar para a câmera aparece "Liberado" com a Joana e uma contagem de 20 segundos. Clique em **Passar pela catraca** (ou aperte a barra de espaço): "Entrada registrada" com o horário.
+- Faça de novo e deixe o tempo acabar: "Não passou a tempo", nada é gravado e a pessoa coloca o rosto de novo. O histórico mostra cada tentativa (entrou, não passou) com horário.
 - Mostre na **Auditoria** o cadastro e o reconhecimento (sem o vetor). Em **Biometria**, "Apagar rosto" exclui o vetor de vez.
 - Deixe claro o limite: é demonstração. Não há detecção de rosto vivo (uma foto engana a câmera); numa academia real o reconhecimento fica no hardware da catraca e chega pelo adaptador.
 
-**Fechamento.** As regras moram no banco (Postgres + RLS + funções), não no front: mesmo chamando a API direto, um personal não lê aluno de outro, ninguém forja datas e a anamnese só sai por uma função auditada. São 161 testes automatizados (`npm test` e `npm run test:db`).
+**Fechamento.** As regras moram no banco (Postgres + RLS + funções), não no front: mesmo chamando a API direto, um personal não lê aluno de outro, ninguém forja datas e a anamnese só sai por uma função auditada. São 168 testes automatizados (`npm test` e `npm run test:db`).
 
 ### Se algo der errado
 
