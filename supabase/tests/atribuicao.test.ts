@@ -64,7 +64,7 @@ describe('regra 1: atribuição justa', () => {
     const s2 = await abrirSessao(recepcao2)
     const args = (cod: string) => ({
       p_codigo_externo: cod, p_nome: cod, p_telefone: null, p_email: null,
-      p_pre_anamnese: {}, p_aceitou_termo: true,
+      p_pre_anamnese: {}, p_aceitou_termo: true, p_versao_termo: 'v1',
     })
 
     const aluno1 = await s1.rpc<string>('cadastrar_aluno', args('sim1'))
@@ -94,8 +94,13 @@ describe('cadastro do aluno', () => {
 
     await expect(rpc(recepcao, 'cadastrar_aluno', {
       p_codigo_externo: 'semtermo', p_nome: 'X', p_telefone: null, p_email: null,
-      p_pre_anamnese: {}, p_aceitou_termo: false,
+      p_pre_anamnese: {}, p_aceitou_termo: false, p_versao_termo: 'v3',
     })).rejects.toThrow('consentimento_obrigatorio')
+    // Aceitou um texto antigo (a tela estava aberta quando a versão mudou): recusa.
+    await expect(rpc(recepcao, 'cadastrar_aluno', {
+      p_codigo_externo: 'antigo', p_nome: 'X', p_telefone: null, p_email: null,
+      p_pre_anamnese: {}, p_aceitou_termo: true, p_versao_termo: 'v1',
+    })).rejects.toThrow('termo_desatualizado')
 
     const aluno = await cadastrar(recepcao, 'comtermo', { agora: '2026-03-01T12:00:00Z' })
     const a = primeira(await admin<{ consentimento_versao: string; consentimento_em: Date }>(

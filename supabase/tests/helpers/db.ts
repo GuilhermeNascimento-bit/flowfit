@@ -168,12 +168,13 @@ function montarChamada(funcao: string, args: Linha) {
 }
 
 /** Atalho: recepção cadastra um aluno com consentimento. */
-export function cadastrar(
+export async function cadastrar(
   recepcaoId: string,
   codigo: string,
   extra: { agora?: string; preAnamnese?: Linha; nome?: string } = {},
 ) {
   return rpc<string>(recepcaoId, 'cadastrar_aluno', {
+    p_versao_termo: await versaoTermo(recepcaoId),
     p_codigo_externo: codigo,
     p_nome: extra.nome ?? `Aluno ${codigo}`,
     p_telefone: null,
@@ -182,6 +183,13 @@ export function cadastrar(
     p_aceitou_termo: true,
     p_agora: extra.agora ?? null,
   })
+}
+
+/** Versão do termo vigente na academia do usuário (o que a tela de cadastro mostraria). */
+export async function versaoTermo(usuarioId: string) {
+  return primeira(await admin<{ v: string }>(
+    `select a.versao_termo_atual v from public.academia a join public.usuario u on u.academia_id = a.id where u.id = $1`,
+    [usuarioId])).v
 }
 
 export async function personalDo(alunoId: string) {

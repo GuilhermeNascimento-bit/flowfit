@@ -80,6 +80,9 @@ describe('passagem pela catraca virtual (pós-reconhecimento)', () => {
     expect(deNovo).not.toHaveProperty('liberacao_id')
     expect(await t.acessos()).toHaveLength(1)
     expect(await t.historico(31)).toHaveLength(1) // nenhuma liberação nova
+    const log = await admin<{ detalhes: Record<string, unknown> }>(
+      `select detalhes from public.auditoria where entidade = 'biometria' and acao = 'reconhecer' and entidade_id = $1 order by id`, [t.aluno])
+    expect(log.at(-1)?.detalhes).toMatchObject({ ja_entrou: true }) // reconhecimento auditado mesmo sem liberar
 
     // Passada a janela de 2 min (contada da entrada), libera normalmente.
     const depois = await t.reconhecer(5 + 121)

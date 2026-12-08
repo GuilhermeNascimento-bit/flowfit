@@ -65,18 +65,30 @@ describe('RLS e isolamento por academia', () => {
 
   it('gerente não altera usuário nem academia de outra academia', async () => {
     const { a, b } = await duasAcademias()
-    await como(b.gerente, 'update public.usuario set disponivel = false where id = $1', [primeira(a.personal)])
+    await como(b.gerente, `update public.usuario set nome = 'invadido' where id = $1`, [primeira(a.personal)])
+    await expect(rpc(b.gerente, 'indisponibilizar_personal', { p_personal_id: primeira(a.personal), p_redistribuir: false }))
+      .rejects.toThrow('personal_invalido')
     await como(b.gerente, 'update public.academia set prazo_anamnese_dias = 30 where id = $1', [a.academia])
-    const u = primeira(await admin('select disponivel from public.usuario where id = $1', [primeira(a.personal)]))
+    const u = primeira(await admin('select nome <> $2 as intacto, disponivel from public.usuario where id = $1', [primeira(a.personal), 'invadido']))
     const ac = primeira(await admin('select prazo_anamnese_dias from public.academia where id = $1', [a.academia]))
-    expect(u).toEqual({ disponivel: true })
+    expect(u).toEqual({ intacto: true, disponivel: true })
     expect(ac).toEqual({ prazo_anamnese_dias: 7 })
+  })
+
+  it('disponibilidade e ativo só mudam por RPC (nem o gerente faz update direto)', async () => {
+    const { a } = await duasAcademias()
+    const p = primeira(a.personal)
+    await expect(como(a.gerente, 'update public.usuario set disponivel = false where id = $1', [p])).rejects.toThrow(/permission denied/)
+    await expect(como(a.gerente, 'update public.usuario set ativo = false where id = $1', [p])).rejects.toThrow(/permission denied/)
+    await como(a.gerente, `update public.usuario set nome = 'Novo nome' where id = $1`, [p]) // nome continua editável
+    expect(primeira(await admin('select nome from public.usuario where id = $1', [p]))).toEqual({ nome: 'Novo nome' })
   })
 
   it('personal não muda a própria disponibilidade nem regras da academia', async () => {
     const { a } = await duasAcademias()
     const p = primeira(a.personal)
-    await como(p, 'update public.usuario set disponivel = false where id = $1', [p])
+    await expect(como(p, 'update public.usuario set disponivel = false where id = $1', [p])).rejects.toThrow(/permission denied/)
+    await expect(rpc(p, 'indisponibilizar_personal', { p_personal_id: p, p_redistribuir: false })).rejects.toThrow('sem_permissao')
     await como(p, 'update public.academia set prazo_anamnese_dias = 30 where id = $1', [a.academia])
     const u = primeira(await admin('select disponivel from public.usuario where id = $1', [p]))
     const ac = primeira(await admin('select prazo_anamnese_dias from public.academia where id = $1', [a.academia]))

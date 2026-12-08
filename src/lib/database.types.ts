@@ -456,13 +456,16 @@ isOneToOne: false
 { Args: { "p_agora"?: string,"p_pedido_id": string }; Returns: undefined
                            },
 "cadastrar_aluno":
-{ Args: { "p_aceitou_termo": boolean,"p_agora"?: string,"p_codigo_externo": string,"p_email": string,"p_nome": string,"p_pre_anamnese": Json,"p_telefone": string }; Returns: string
+{ Args: { "p_aceitou_termo": boolean,"p_agora"?: string,"p_codigo_externo": string,"p_email": string,"p_nome": string,"p_pre_anamnese": Json,"p_telefone": string,"p_versao_termo": string }; Returns: string
                            },
 "cadastrar_face":
 { Args: { "p_aceitou": boolean,"p_aluno_id": string,"p_consentimento_versao": string,"p_vetor": Json }; Returns: undefined
                            },
 "confirmar_passagem":
 { Args: { "p_agora"?: string,"p_liberacao_id": string }; Returns: Json
+                           },
+"disponibilizar_personal":
+{ Args: { "p_personal_id": string }; Returns: undefined
                            },
 "gerar_avisos":
 { Args: { "p_agora"?: string }; Returns: number

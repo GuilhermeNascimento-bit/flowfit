@@ -86,7 +86,7 @@ describe('link do aluno (token)', () => {
   it('anônimo não faz mais nada além do link', async () => {
     await expect(como(null, 'select * from public.aluno')).rejects.toThrow(/permission denied/)
     await expect(rpc(null, 'cadastrar_aluno', {
-      p_codigo_externo: 'x', p_nome: 'x', p_telefone: null, p_email: null, p_pre_anamnese: {}, p_aceitou_termo: true,
+      p_codigo_externo: 'x', p_nome: 'x', p_telefone: null, p_email: null, p_pre_anamnese: {}, p_aceitou_termo: true, p_versao_termo: 'v1',
     })).rejects.toThrow(/permission denied/)
   })
 })

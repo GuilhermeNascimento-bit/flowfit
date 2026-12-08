@@ -128,6 +128,19 @@ describe('indisponibilizar personal (tudo numa transação)', () => {
     expect(await admin(`select 1 from public.auditoria where acao = 'indisponibilizar' and entidade_id = $1`, [unico])).toHaveLength(0)
   })
 
+  it('voltar a ficar disponível: só por RPC do gerente, auditado', async () => {
+    const a = await cenario(1)
+    const b = await cenario(1)
+    const p = await criarUsuario(a.academia, 'personal', { disponivel: false })
+    await expect(rpc(a.recepcao, 'disponibilizar_personal', { p_personal_id: p })).rejects.toThrow('sem_permissao')
+    await expect(rpc(b.gerente, 'disponibilizar_personal', { p_personal_id: p })).rejects.toThrow('personal_invalido')
+    await rpc(a.gerente, 'disponibilizar_personal', { p_personal_id: p })
+    expect(await disponivel(p)).toBe(true)
+    expect(await admin(`select 1 from public.auditoria where acao = 'disponibilizar' and entidade_id = $1`, [p])).toHaveLength(1)
+    const inativo = await criarUsuario(a.academia, 'personal', { ativo: false, disponivel: false })
+    await expect(rpc(a.gerente, 'disponibilizar_personal', { p_personal_id: inativo })).rejects.toThrow('personal_invalido')
+  })
+
   it('só o gerente, e só personal da própria academia', async () => {
     const a = await cenario(1)
     const b = await cenario(1)

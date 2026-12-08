@@ -56,7 +56,7 @@ describe('montarPreAnamnese', () => {
 
 describe('montarArgsCadastro', () => {
   it('limpa os campos e nunca põe dado de saúde fora da pré-anamnese', () => {
-    const args = montarArgsCadastro({ ...valido, telefone: '(11) 99999-0000', email: ' Maria@Email.com ', doresLesoes: 'lombar' })
+    const args = montarArgsCadastro({ ...valido, telefone: '(11) 99999-0000', email: ' Maria@Email.com ', doresLesoes: 'lombar' }, 'v1')
     expect(args).toEqual({
       p_codigo_externo: '4521',
       p_nome: 'Maria da Silva',
@@ -64,6 +64,7 @@ describe('montarArgsCadastro', () => {
       p_email: 'maria@email.com',
       p_pre_anamnese: { objetivo: 'saude', dores_lesoes: 'lombar' },
       p_aceitou_termo: true,
+      p_versao_termo: 'v1',
     })
   })
 })

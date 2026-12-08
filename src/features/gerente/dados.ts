@@ -36,11 +36,10 @@ export async function carregarEquipeComCarga() {
   return { alunos: comStatus(alunos, avisoDias), equipe }
 }
 
-/** Volta a receber alunos novos. */
-export async function marcarDisponivel(usuarioId: string) {
-  const { data, error } = await supabase.from('usuario').update({ disponivel: true }).eq('id', usuarioId).select('id')
+/** Volta a receber alunos novos (RPC: disponibilidade não muda por update direto). */
+export async function marcarDisponivel(personalId: string) {
+  const { error } = await supabase.rpc('disponibilizar_personal', { p_personal_id: personalId })
   if (error) throw error
-  if (data.length === 0) throw new Error('sem_permissao') // RLS filtrou: não é gerente desta academia
 }
 
 /**

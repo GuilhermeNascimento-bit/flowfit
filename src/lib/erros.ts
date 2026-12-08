@@ -24,7 +24,9 @@ const MENSAGENS: Record<string, string> = {
   personal_invalido: 'Escolha um personal ativo desta academia.',
   nenhum_personal_disponivel: 'Não há outro personal disponível para receber os alunos.',
   personal_indisponivel: 'Este personal está indisponível. Escolha um personal disponível.',
-  termo_desatualizado: 'O termo de biometria mudou. Recarregue a página e peça o aceite de novo.',
+  liberacao_nao_encontrada: 'Essa liberação não existe mais. Coloque o rosto de novo.',
+  data_hora_invalida: 'Data e hora inválidas no arquivo.',
+  termo_desatualizado: 'O termo mudou enquanto a tela estava aberta. Recarregue a página e peça o aceite de novo.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'E-mail ainda não confirmado.',
 }

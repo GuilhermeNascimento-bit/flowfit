@@ -91,8 +91,11 @@ export function montarPreAnamnese(f: FormCadastro) {
   return pre
 }
 
-/** Argumentos da RPC cadastrar_aluno. Campos opcionais vazios vão como '' (a RPC grava null). */
-export function montarArgsCadastro(f: FormCadastro) {
+/**
+ * Argumentos da RPC cadastrar_aluno. Campos opcionais vazios vão como '' (a RPC grava null).
+ * `versaoTermo` é a versão do texto que a tela mostrou: a RPC recusa se não for a vigente.
+ */
+export function montarArgsCadastro(f: FormCadastro, versaoTermo: string) {
   return {
     p_codigo_externo: f.codigo.trim(),
     p_nome: f.nome.trim().replace(/\s+/g, ' '),
@@ -100,5 +103,6 @@ export function montarArgsCadastro(f: FormCadastro) {
     p_email: f.email.trim().toLowerCase(),
     p_pre_anamnese: montarPreAnamnese(f),
     p_aceitou_termo: f.aceitouTermo,
+    p_versao_termo: versaoTermo,
   }
 }

@@ -108,7 +108,7 @@ export default function CadastroPage() {
 
     setEnviando(true)
     try {
-      const { data: alunoId, error } = await supabase.rpc('cadastrar_aluno', montarArgsCadastro(form))
+      const { data: alunoId, error } = await supabase.rpc('cadastrar_aluno', montarArgsCadastro(form, versaoTermo ?? ''))
       if (error) throw error
       const { data: aluno } = await supabase.from('aluno').select(SELECT_RECENTE).eq('id', alunoId).single()
       setResultado({ nome: aluno?.nome ?? form.nome, personalNome: aluno?.personal?.nome ?? null })
