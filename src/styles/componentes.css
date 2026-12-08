@@ -683,7 +683,8 @@ code { font-size: 0.875em; background: var(--cor-superficie-2); padding: 0 4px; 
   min-height: 40px;
   padding: 4px 12px;
   border: 0;
-  border-radius: var(--raio-botao);
+  /* Exceção da Pulso: segmento interno segue o raio do pai (16px - 4px de padding = 12px, concêntrico). */
+  border-radius: calc(var(--raio-input) - 4px);
   background: transparent;
   font: inherit;
   font-size: 0.9375rem;

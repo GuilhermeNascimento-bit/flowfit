@@ -26,6 +26,7 @@ Projeto de aprendizado e portfólio (GitHub público). Prioridades, em ordem: l�
   - Exceções de legibilidade: sem perfil (login, 404, favicon) o quadrado é Grafite e a onda branca; sobre fundo grafite (lateral do gerente) "flow" fica branco.
   - Contorno de foco do teclado é Grafite (Sol/Menta não dão 3:1 sobre Areia); --accent nunca é cor de texto sobre fundo claro.
 - Cantos: cards 18px, botões 18px, inputs 16px.
+  - Exceção: segmento interno de um controle (ex.: opções do Segmentado) segue o raio do pai menos o padding (16 − 4 = 12px), para os cantos ficarem concêntricos.
 - PROIBIDO: degradês, glassmorphism/backdrop-filter/blur, brilho neon, sombras pesadas, animação em tudo. Cores chapadas.
 - Animações: só transform e opacity, até 200ms, e respeitar prefers-reduced-motion.
 - Nenhum componente padrão do navegador (date, select, checkbox, radio, alert).
