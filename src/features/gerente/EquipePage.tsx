@@ -3,7 +3,7 @@ import Etiqueta from '../../components/Etiqueta'
 import { mensagemDeErro } from '../../lib/erros'
 import { NOME_PERFIL } from '../../lib/perfil'
 import { useCarregar } from '../../lib/useCarregar'
-import { carregarPainel, definirDisponibilidade, redistribuirAlunos, type MembroEquipe } from './dados'
+import { carregarEquipeComCarga, indisponibilizarPersonal, marcarDisponivel, type MembroEquipe } from './dados'
 import { cargaPorPersonal } from './painel'
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
@@ -14,7 +14,7 @@ interface Pergunta {
 }
 
 export default function EquipePage() {
-  const dados = useCarregar(carregarPainel, 'equipe')
+  const dados = useCarregar(carregarEquipeComCarga, 'equipe')
   const [pergunta, setPergunta] = useState<Pergunta | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -51,8 +51,12 @@ export default function EquipePage() {
       return
     }
     void executar(async () => {
-      await definirDisponibilidade(u.id, !u.disponivel)
-      return u.disponivel ? `${u.nome} não recebe mais alunos novos.` : `${u.nome} voltou a receber alunos novos.`
+      if (u.disponivel) {
+        await indisponibilizarPersonal(u.id, false)
+        return `${u.nome} não recebe mais alunos novos.`
+      }
+      await marcarDisponivel(u.id)
+      return `${u.nome} voltou a receber alunos novos.`
     })
   }
 
@@ -72,14 +76,13 @@ export default function EquipePage() {
           <p>Ao ficar indisponível, o que fazer com {pergunta.alunos === 1 ? 'esse aluno' : 'esses alunos'}?</p>
           <div className="acoes">
             <button className="botao secundario" disabled={ocupado} onClick={() => void executar(async () => {
-              await definirDisponibilidade(pergunta.personal.id, false)
+              await indisponibilizarPersonal(pergunta.personal.id, false)
               return `${pergunta.personal.nome} ficou indisponível e manteve a carteira.`
             })}>
               Manter os alunos (ex.: férias curtas)
             </button>
             <button className="botao primario" disabled={ocupado || disponiveis.length <= 1} onClick={() => void executar(async () => {
-              await definirDisponibilidade(pergunta.personal.id, false)
-              const n = await redistribuirAlunos(pergunta.personal.id)
+              const n = await indisponibilizarPersonal(pergunta.personal.id, true)
               return `${n} ${n === 1 ? 'aluno redistribuído' : 'alunos redistribuídos'} entre a equipe disponível.`
             })}>
               Redistribuir entre os disponíveis

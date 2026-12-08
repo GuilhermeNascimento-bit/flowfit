@@ -30,14 +30,27 @@ export async function carregarPainel() {
   return { alunos: comStatus(alunos, avisoDias), avisoDias, equipe }
 }
 
-export async function definirDisponibilidade(usuarioId: string, disponivel: boolean) {
-  const { data, error } = await supabase.from('usuario').update({ disponivel }).eq('id', usuarioId).select('id')
+/** Equipe com a carga de cada um. Só leitura: não gera avisos (isso é do painel). */
+export async function carregarEquipeComCarga() {
+  const [{ alunos, avisoDias }, equipe] = await Promise.all([carregarAlunos(), carregarEquipe()])
+  return { alunos: comStatus(alunos, avisoDias), equipe }
+}
+
+/** Volta a receber alunos novos. */
+export async function marcarDisponivel(usuarioId: string) {
+  const { data, error } = await supabase.from('usuario').update({ disponivel: true }).eq('id', usuarioId).select('id')
   if (error) throw error
   if (data.length === 0) throw new Error('sem_permissao') // RLS filtrou: não é gerente desta academia
 }
 
-export async function redistribuirAlunos(personalId: string) {
-  const { data, error } = await supabase.rpc('redistribuir_alunos', { p_personal_id: personalId })
+/**
+ * Para de receber alunos novos e, se pedido, redistribui a carteira.
+ * Uma RPC só (uma transação): se a redistribuição falhar, nada muda.
+ */
+export async function indisponibilizarPersonal(personalId: string, redistribuir: boolean) {
+  const { data, error } = await supabase.rpc('indisponibilizar_personal', {
+    p_personal_id: personalId, p_redistribuir: redistribuir,
+  })
   if (error) throw error
   return data
 }

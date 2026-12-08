@@ -16,7 +16,8 @@ export default function SecaoResponsavel({ alunoId, personalAtual, aoMudar }: Pr
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
-  const personais = (equipe.dados ?? []).filter((u) => u.perfil === 'personal' && u.ativo && u.id !== personalAtual)
+  // Só personal disponível recebe aluno (decisão do dono: ninguém fica com quem está de férias).
+  const personais = (equipe.dados ?? []).filter((u) => u.perfil === 'personal' && u.ativo && u.disponivel && u.id !== personalAtual)
 
   async function salvar() {
     if (!escolhido) return
@@ -42,7 +43,7 @@ export default function SecaoResponsavel({ alunoId, personalAtual, aoMudar }: Pr
           <select value={escolhido} onChange={(e) => setEscolhido(e.target.value)}>
             <option value="">Selecione…</option>
             {personais.map((u) => (
-              <option key={u.id} value={u.id}>{u.nome}{u.disponivel ? '' : ' (indisponível)'}</option>
+              <option key={u.id} value={u.id}>{u.nome}</option>
             ))}
           </select>
         </label>
