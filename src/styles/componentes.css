@@ -404,15 +404,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
   background: color-mix(in srgb, var(--anilha-amarela) 16%, transparent);
 }
 
-.termo {
-  margin: 0;
-  max-height: 160px;
-  overflow-y: auto;
-  padding: var(--espaco-3);
-  background: var(--cor-superficie-2);
-  border-radius: var(--raio-input);
-  font-size: 0.875rem;
-}
 
 /* Resultado de uma ação ------------------------------------------------------ */
 .resultado { display: flex; flex-direction: column; gap: var(--espaco-2); align-items: flex-start; }
@@ -516,20 +507,10 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 /* Treino --------------------------------------------------------------------- */
 .divisao h3 { margin-bottom: var(--espaco-1); }
 .exercicios { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--espaco-1); }
-.observacoes { margin: 0; }
 .historico summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .historico .lista summary { font-weight: 400; }
 .justificativa { background: var(--cor-superficie-2); }
 
-.divisao-editor {
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-card);
-  padding: var(--espaco-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
-  min-width: 0;
-}
 .divisao-editor legend { font-weight: 700; }
 .nome-divisao {
   font: inherit;
@@ -540,12 +521,6 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
   border-radius: var(--raio-input);
   background: var(--cor-superficie);
   color: var(--cor-texto);
-}
-.exercicio-editor {
-  display: grid;
-  gap: var(--espaco-2);
-  padding-bottom: var(--espaco-3);
-  border-bottom: 1px dashed var(--cor-borda);
 }
 .exercicio-numeros { display: grid; gap: var(--espaco-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) {
@@ -708,7 +683,7 @@ code { font-size: 0.875em; background: var(--cor-superficie-2); padding: 0 4px; 
   min-height: 40px;
   padding: 4px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--raio-botao);
   background: transparent;
   font: inherit;
   font-size: 0.9375rem;

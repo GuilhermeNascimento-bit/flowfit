@@ -228,7 +228,7 @@
 .editor-treino { display: grid; gap: 16px; }
 .divisao-nova { border-style: dashed; color: var(--cor-texto-suave); }
 .divisao-nova .divisao-qtd { white-space: nowrap; }
-.divisao-editor { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.divisao-editor { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; min-width: 0; }
 .exercicios-editor { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .exercicio-editor {
   display: grid;
@@ -294,7 +294,7 @@
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   font-family: var(--fonte-titulo); font-weight: 800; background: var(--cor-superficie-2); border: 1px solid var(--cor-borda);
 }
-.termo { margin: 0; padding: 12px 14px; border-radius: var(--raio-input); background: var(--cor-superficie-2); border: 1px solid var(--cor-borda); font-size: 0.9375rem; }
+.termo { margin: 0; max-height: 160px; overflow-y: auto; padding: 12px 14px; border-radius: var(--raio-input); background: var(--cor-superficie-2); border: 1px solid var(--cor-borda); font-size: 0.9375rem; }
 
 /* Catraca virtual ---------------------------------------------------------------------- */
 .catraca-grade { display: grid; gap: 20px; align-items: start; }
