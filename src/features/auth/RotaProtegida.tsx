@@ -5,7 +5,7 @@ import { useSessao } from './sessao'
 
 /** Exige login com cadastro ativo; manda cada perfil só para as rotas dele. */
 export default function RotaProtegida() {
-  const { estado, sair } = useSessao()
+  const { estado, sair, tentarDeNovo } = useSessao()
   const location = useLocation()
 
   if (estado.status === 'carregando') {
@@ -14,6 +14,21 @@ export default function RotaProtegida() {
 
   if (estado.status === 'deslogado') {
     return <Navigate to="/login" replace state={{ de: location.pathname }} />
+  }
+
+  if (estado.status === 'erro') {
+    return (
+      <main className="tela-centro">
+        <div className="cartao pilha" role="alert">
+          <h1>Não conseguimos carregar seu acesso</h1>
+          <p>{estado.mensagem}</p>
+          <div className="acoes">
+            <button className="botao primario" onClick={tentarDeNovo}>Tentar de novo</button>
+            <button className="botao fantasma" onClick={() => void sair()}>Sair</button>
+          </div>
+        </div>
+      </main>
+    )
   }
 
   if (estado.status === 'sem_acesso') {

@@ -23,6 +23,8 @@ const MENSAGENS: Record<string, string> = {
   aluno_nao_encontrado: 'Aluno não encontrado nesta academia.',
   personal_invalido: 'Escolha um personal ativo desta academia.',
   nenhum_personal_disponivel: 'Não há outro personal disponível para receber os alunos.',
+  personal_indisponivel: 'Este personal está indisponível. Escolha um personal disponível.',
+  termo_desatualizado: 'O termo de biometria mudou. Recarregue a página e peça o aceite de novo.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'E-mail ainda não confirmado.',
 }
@@ -39,7 +41,8 @@ export function mensagemDeErro(erro: unknown): string {
         ? erro.message
         : ''
 
-  if (MENSAGENS[texto]) return MENSAGENS[texto]
+  // hasOwn: "constructor", "toString" etc. não podem virar mensagem.
+  if (Object.hasOwn(MENSAGENS, texto)) return MENSAGENS[texto] as string
   if (/failed to fetch|networkerror|fetch failed/i.test(texto)) return MENSAGEM_SEM_CONEXAO
   return MENSAGEM_PADRAO
 }

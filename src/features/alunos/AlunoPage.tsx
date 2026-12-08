@@ -42,7 +42,8 @@ export default function AlunoPage() {
   const abertos = pedidos.filter((p) => p.status === 'aberto').length
 
   return (
-    <div className="pilha ficha">
+    // key: trocou de aluno, as seções começam do zero (anamnese aberta, formulários etc.).
+    <div className="pilha ficha" key={aluno.id}>
       <Link to="/alunos" className="voltar" viewTransition onClick={() => marcarNavegacao('tras')}>← Alunos</Link>
       <header className="cartao ficha-topo inclina">
         <div className="ficha-titulo">

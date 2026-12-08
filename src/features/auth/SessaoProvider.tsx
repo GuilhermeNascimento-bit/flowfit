@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { SessaoContexto, type EstadoSessao, type Sessao } from './sessao'
 
@@ -28,7 +29,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   // undefined = ainda não sabemos; null = sem sessão.
   const [authId, setAuthId] = useState<string | null | undefined>(undefined)
   // Resultado da última busca, marcado com o id buscado: se o id mudar, ele fica obsoleto.
-  const [carregado, setCarregado] = useState<{ authId: string; estado: EstadoSessao } | null>(null)
+  const [carregado, setCarregado] = useState<{ authId: string; versao: number; estado: EstadoSessao } | null>(null)
+  const [versao, setVersao] = useState(0)
 
   // Só guardamos o id aqui: chamar o Supabase dentro deste callback pode travar o cliente.
   useEffect(() => {
@@ -42,21 +44,24 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     if (!authId) return
     let cancelado = false
     carregarUsuario(authId)
-      .catch((): EstadoSessao => ({ status: 'sem_acesso' }))
+      // Falha ao buscar (rede, servidor) é diferente de "cadastro desativado".
+      .catch((e: unknown): EstadoSessao => ({ status: 'erro', mensagem: mensagemDeErro(e) }))
       .then((estado) => {
-        if (!cancelado) setCarregado({ authId, estado })
+        if (!cancelado) setCarregado({ authId, versao, estado })
       })
     return () => {
       cancelado = true
     }
-  }, [authId])
+  }, [authId, versao])
 
   const estado = useMemo<EstadoSessao>(() => {
     if (authId === undefined) return { status: 'carregando' }
     if (authId === null) return { status: 'deslogado' }
-    if (carregado?.authId === authId) return carregado.estado
+    if (carregado?.authId === authId && carregado.versao === versao) return carregado.estado
     return { status: 'carregando' }
-  }, [authId, carregado])
+  }, [authId, carregado, versao])
+
+  const tentarDeNovo = useCallback(() => setVersao((v) => v + 1), [])
 
   const entrar = useCallback(async (email: string, senha: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
@@ -67,6 +72,6 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut()
   }, [])
 
-  const valor = useMemo<Sessao>(() => ({ estado, entrar, sair }), [estado, entrar, sair])
+  const valor = useMemo<Sessao>(() => ({ estado, entrar, sair, tentarDeNovo }), [estado, entrar, sair, tentarDeNovo])
   return <SessaoContexto.Provider value={valor}>{children}</SessaoContexto.Provider>
 }
