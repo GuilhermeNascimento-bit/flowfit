@@ -47,6 +47,9 @@ export default function LoginPage() {
 
   function aoEnviar(e: FormEvent) {
     e.preventDefault()
+    // Validação própria (sem a bolha nativa do navegador).
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setErro('Informe um e-mail válido.')
+    if (!senha) return setErro('Informe a senha.')
     void fazerLogin(email, senha)
   }
 
@@ -77,15 +80,15 @@ export default function LoginPage() {
         <h1 style={ordem(1)}>Entrar</h1>
         <p className="texto-suave login-sub" style={ordem(1)}>Use o e-mail cadastrado pela gerência da academia.</p>
 
-        <form onSubmit={aoEnviar} className="pilha" style={ordem(2)}>
+        <form onSubmit={aoEnviar} noValidate className="pilha" style={ordem(2)}>
           <label className="campo">
             <span>E-mail</span>
-            <input type="email" autoComplete="email" required value={email}
+            <input type="email" autoComplete="email" value={email} aria-invalid={erro === 'Informe um e-mail válido.'}
               onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label className="campo">
             <span>Senha</span>
-            <input type="password" autoComplete="current-password" required value={senha}
+            <input type="password" autoComplete="current-password" value={senha}
               onChange={(e) => setSenha(e.target.value)} />
           </label>
           {erro && <p className="erro" role="alert">{erro}</p>}
