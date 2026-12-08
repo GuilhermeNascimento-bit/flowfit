@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "academia": {
                   Row: {
-                    "aviso_vencimento_dias": number,"criado_em": string,"id": string,"nome": string,"prazo_anamnese_dias": number,"validade_treino_dias": number,"versao_termo_atual": string
+                    "aviso_vencimento_dias": number,"criado_em": string,"id": string,"nome": string,"prazo_anamnese_dias": number,"validade_treino_dias": number,"versao_termo_atual": string,"versao_termo_biometria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aviso_vencimento_dias"?: number,"criado_em"?: string,"id"?: string,"nome": string,"prazo_anamnese_dias"?: number,"validade_treino_dias"?: number,"versao_termo_atual"?: string
+                    "aviso_vencimento_dias"?: number,"criado_em"?: string,"id"?: string,"nome": string,"prazo_anamnese_dias"?: number,"validade_treino_dias"?: number,"versao_termo_atual"?: string,"versao_termo_biometria"?: string
                   }
                   Update: {
-                    "aviso_vencimento_dias"?: number,"criado_em"?: string,"id"?: string,"nome"?: string,"prazo_anamnese_dias"?: number,"validade_treino_dias"?: number,"versao_termo_atual"?: string
+                    "aviso_vencimento_dias"?: number,"criado_em"?: string,"id"?: string,"nome"?: string,"prazo_anamnese_dias"?: number,"validade_treino_dias"?: number,"versao_termo_atual"?: string,"versao_termo_biometria"?: string
                   }
                   Relationships: [
                     
@@ -411,6 +411,9 @@ isOneToOne: false
 "_escolher_personal":
 { Args: { "p_academia": string,"p_excluir": string }; Returns: string
                            },
+"_janela_reentrada":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "_ler_data_hora":
 { Args: { "p": string }; Returns: string
                            },
@@ -450,13 +453,13 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "atender_pedido_ajuste":
-{ Args: { "p_pedido_id": string }; Returns: undefined
+{ Args: { "p_agora"?: string,"p_pedido_id": string }; Returns: undefined
                            },
 "cadastrar_aluno":
 { Args: { "p_aceitou_termo": boolean,"p_agora"?: string,"p_codigo_externo": string,"p_email": string,"p_nome": string,"p_pre_anamnese": Json,"p_telefone": string }; Returns: string
                            },
 "cadastrar_face":
-{ Args: { "p_aluno_id": string,"p_consentimento_versao": string,"p_vetor": Json }; Returns: undefined
+{ Args: { "p_aceitou": boolean,"p_aluno_id": string,"p_consentimento_versao": string,"p_vetor": Json }; Returns: undefined
                            },
 "confirmar_passagem":
 { Args: { "p_agora"?: string,"p_liberacao_id": string }; Returns: Json
@@ -472,6 +475,9 @@ isOneToOne: false
                            },
 "importar_acessos":
 { Args: { "p_linhas": Json }; Returns: Json
+                           },
+"indisponibilizar_personal":
+{ Args: { "p_agora"?: string,"p_personal_id": string,"p_redistribuir": boolean }; Returns: number
                            },
 "justificar_treino_vencido":
 { Args: { "p_agora"?: string,"p_motivo": Database["public"]['Enums']["motivo_justificativa"],"p_texto": string,"p_treino_id": string }; Returns: string

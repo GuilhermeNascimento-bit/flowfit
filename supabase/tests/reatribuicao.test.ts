@@ -32,6 +32,17 @@ describe('reatribuir aluno (gerente escolhe)', () => {
     expect(await personalDo(aluno)).toBe(p)
   })
 
+  it('não aceita personal indisponível (férias): o aluno não fica sem atendimento', async () => {
+    const c = await cenario(1)
+    const aluno = await cadastrar(c.recepcao, 'ferias')
+    const atual = (await personalDo(aluno))!
+    const deFerias = await criarUsuario(c.academia, 'personal', { disponivel: false })
+    await expect(rpc(c.gerente, 'reatribuir_aluno', { p_aluno_id: aluno, p_personal_id: deFerias }))
+      .rejects.toThrow('personal_indisponivel')
+    expect(await personalDo(aluno)).toBe(atual)
+    expect(await admin(`select 1 from public.auditoria where acao = 'reatribuir' and entidade_id = $1`, [aluno])).toHaveLength(0)
+  })
+
   it('não aceita personal de outra academia, nem pedido de quem não é gerente', async () => {
     const a = await cenario(1)
     const b = await cenario(1)
@@ -79,6 +90,53 @@ describe('redistribuir alunos de um personal (regra justa)', () => {
   it('só o gerente redistribui', async () => {
     const c = await cenario(2)
     await expect(rpc(c.recepcao, 'redistribuir_alunos', { p_personal_id: primeira(c.personal) })).rejects.toThrow('sem_permissao')
+  })
+})
+
+describe('indisponibilizar personal (tudo numa transação)', () => {
+  const disponivel = async (id: string) =>
+    primeira(await admin<{ disponivel: boolean }>('select disponivel from public.usuario where id = $1', [id])).disponivel
+
+  it('manter a carteira: só fica indisponível, alunos continuam com ele', async () => {
+    const c = await cenario(1)
+    const p = primeira(c.personal)
+    const aluno = await cadastrar(c.recepcao, 'm1')
+    expect(await rpc<number>(c.gerente, 'indisponibilizar_personal', { p_personal_id: p, p_redistribuir: false })).toBe(0)
+    expect(await disponivel(p)).toBe(false)
+    expect(await personalDo(aluno)).toBe(p)
+    expect(await admin(`select 1 from public.auditoria where acao = 'indisponibilizar' and entidade_id = $1`, [p])).toHaveLength(1)
+  })
+
+  it('redistribuir: fica indisponível e a carteira vai para os disponíveis', async () => {
+    const c = await cenario(0)
+    const saindo = await criarUsuario(c.academia, 'personal')
+    const aluno = await cadastrar(c.recepcao, 'r1')
+    const outro = await criarUsuario(c.academia, 'personal')
+    expect(await rpc<number>(c.gerente, 'indisponibilizar_personal', { p_personal_id: saindo, p_redistribuir: true })).toBe(1)
+    expect(await disponivel(saindo)).toBe(false)
+    expect(await personalDo(aluno)).toBe(outro)
+  })
+
+  it('redistribuição falhou: nada muda, o personal continua disponível', async () => {
+    const c = await cenario(1)
+    const unico = primeira(c.personal)
+    const aluno = await cadastrar(c.recepcao, 'f1')
+    await expect(rpc(c.gerente, 'indisponibilizar_personal', { p_personal_id: unico, p_redistribuir: true }))
+      .rejects.toThrow('nenhum_personal_disponivel')
+    expect(await disponivel(unico)).toBe(true)
+    expect(await personalDo(aluno)).toBe(unico)
+    expect(await admin(`select 1 from public.auditoria where acao = 'indisponibilizar' and entidade_id = $1`, [unico])).toHaveLength(0)
+  })
+
+  it('só o gerente, e só personal da própria academia', async () => {
+    const a = await cenario(1)
+    const b = await cenario(1)
+    await expect(rpc(a.recepcao, 'indisponibilizar_personal', { p_personal_id: primeira(a.personal), p_redistribuir: false }))
+      .rejects.toThrow('sem_permissao')
+    await expect(rpc(a.gerente, 'indisponibilizar_personal', { p_personal_id: primeira(b.personal), p_redistribuir: false }))
+      .rejects.toThrow('personal_invalido')
+    await expect(rpc(a.gerente, 'indisponibilizar_personal', { p_personal_id: a.recepcao, p_redistribuir: false }))
+      .rejects.toThrow('personal_invalido')
   })
 })
 

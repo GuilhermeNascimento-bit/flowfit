@@ -63,8 +63,24 @@ describe('link do aluno (token)', () => {
 
     const pedidos = await como<{ id: string }>(c.personal, 'select id from public.pedido_ajuste')
     expect(pedidos).toHaveLength(3)
-    await rpc(c.personal, 'atender_pedido_ajuste', { p_pedido_id: primeira(pedidos).id })
+    const atendido = primeira(pedidos).id
+    await rpc(c.personal, 'atender_pedido_ajuste', { p_pedido_id: atendido, p_agora: '2026-12-08T15:00:00Z' })
+    const [pedido] = await admin<{ atendido_em: Date }>('select atendido_em from public.pedido_ajuste where id = $1', [atendido])
+    expect(pedido?.atendido_em.toISOString()).toBe('2026-12-08T15:00:00.000Z') // relógio testável
+    const log = await admin<{ usuario_id: string; acao: string }>(
+      `select usuario_id, acao from public.auditoria where entidade = 'pedido_ajuste' and entidade_id = $1`, [atendido])
+    expect(log).toEqual([{ usuario_id: c.personal, acao: 'atender' }])
+    // Atender de novo não duplica a auditoria.
+    await rpc(c.personal, 'atender_pedido_ajuste', { p_pedido_id: atendido })
+    expect(await admin(`select 1 from public.auditoria where entidade = 'pedido_ajuste' and entidade_id = $1`, [atendido])).toHaveLength(1)
     await expect(rpc(null, 'pedir_ajuste_por_token', { p_token: c.token, p_mensagem: 'agora cabe' })).resolves.toBeTruthy()
+  })
+
+  it('anônimo só executa as duas funções do link (nenhuma outra, nem as que vierem depois sem revoke)', async () => {
+    const funcoes = await admin<{ nome: string }>(
+      `select p.proname as nome from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by 1`)
+    expect(funcoes.map((f) => f.nome)).toEqual(['pedir_ajuste_por_token', 'treino_por_token'])
   })
 
   it('anônimo não faz mais nada além do link', async () => {

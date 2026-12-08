@@ -14,7 +14,7 @@ interface Passagem { passou: boolean; motivo?: string; data_hora?: string }
 async function preparar() {
   const c = await cenario(1)
   const aluno = await cadastrar(c.recepcao, 'J1')
-  await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1' })
+  await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1', p_aceitou: true })
   const reconhecer = (s: number) => rpc<Liberacao>(c.gerente, 'identificar_face', { p_vetor: ROSTO, p_agora: seg(s) })
   const passar = (id: string, s: number) => rpc<Passagem>(c.gerente, 'confirmar_passagem', { p_liberacao_id: id, p_agora: seg(s) })
   const acessos = () => admin<{ data_hora: Date; origem: string }>('select data_hora, origem from public.acesso where aluno_id = $1 order by data_hora', [aluno])
@@ -69,6 +69,32 @@ describe('passagem pela catraca virtual (pós-reconhecimento)', () => {
     expect(await t.acessos()).toHaveLength(1)
   })
 
+  // Regressão: a migration 700 tinha perdido a trava de 2 min da 600.
+  it('acabou de entrar: reconhecer de novo não libera nem gera segunda entrada', async () => {
+    const t = await preparar()
+    const lib = await t.reconhecer(0)
+    await t.passar(lib.liberacao_id, 5)
+
+    const deNovo = await rpc<Record<string, unknown>>(t.c.gerente, 'identificar_face', { p_vetor: ROSTO, p_agora: seg(30) })
+    expect(deNovo).toMatchObject({ reconhecido: true, ja_entrou: true })
+    expect(deNovo).not.toHaveProperty('liberacao_id')
+    expect(await t.acessos()).toHaveLength(1)
+    expect(await t.historico(31)).toHaveLength(1) // nenhuma liberação nova
+
+    // Passada a janela de 2 min (contada da entrada), libera normalmente.
+    const depois = await t.reconhecer(5 + 121)
+    expect(depois.liberacao_id).toBeTruthy()
+    expect((await t.passar(depois.liberacao_id, 5 + 125)).passou).toBe(true)
+    expect(await t.acessos()).toHaveLength(2)
+  })
+
+  it('entrada importada da catraca física também segura a reentrada', async () => {
+    const t = await preparar()
+    await admin(`insert into public.acesso (academia_id, aluno_id, data_hora, origem) values ($1, $2, $3, 'csv')`,
+      [t.c.academia, t.aluno, seg(-60)])
+    expect(await rpc(t.c.gerente, 'identificar_face', { p_vetor: ROSTO, p_agora: seg(0) })).toMatchObject({ ja_entrou: true })
+  })
+
   it('reconhecer sem passar não conta para a regra 4; passar conta', async () => {
     const c = await cenario(1)
     const personal = primeira(c.personal)
@@ -76,7 +102,7 @@ describe('passagem pela catraca virtual (pós-reconhecimento)', () => {
     await rpc(personal, 'salvar_treino', { p_aluno_id: aluno, p_conteudo: { divisoes: [] }, p_modo: 'renovar', p_agora: '2026-10-01T12:00:00Z' })
     const treino = primeira(await admin<{ id: string; vence_em: Date }>('select id, vence_em from public.treino where aluno_id = $1 and ativo', [aluno]))
     const depois = (dias: number, s = 0) => new Date(treino.vence_em.getTime() + dias * 86_400_000 + s * 1000).toISOString()
-    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1' })
+    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1', p_aceitou: true })
 
     // Só reconheceu (não passou): a justificativa não é contestada.
     await rpc(c.gerente, 'identificar_face', { p_vetor: ROSTO, p_agora: depois(1) })
@@ -92,7 +118,7 @@ describe('passagem pela catraca virtual (pós-reconhecimento)', () => {
     await rpc(personal, 'salvar_treino', { p_aluno_id: aluno, p_conteudo: { divisoes: [] }, p_modo: 'renovar', p_agora: '2026-10-01T12:00:00Z' })
     const treino = primeira(await admin<{ id: string; vence_em: Date }>('select id, vence_em from public.treino where aluno_id = $1 and ativo', [aluno]))
     const depois = (dias: number, s = 0) => new Date(treino.vence_em.getTime() + dias * 86_400_000 + s * 1000).toISOString()
-    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1' })
+    await rpc(c.recepcao, 'cadastrar_face', { p_aluno_id: aluno, p_vetor: ROSTO, p_consentimento_versao: 'biometria-v1', p_aceitou: true })
 
     const lib = await rpc<Liberacao>(c.gerente, 'identificar_face', { p_vetor: ROSTO, p_agora: depois(1) })
     await rpc(c.gerente, 'confirmar_passagem', { p_liberacao_id: lib.liberacao_id, p_agora: depois(1, 5) })
