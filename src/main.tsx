@@ -11,7 +11,6 @@ import './styles/tokens.css'
 import './styles/tema.css'
 import './styles/componentes.css'
 import './styles/efeitos.css'
-import './styles/vidro.css'
 import './styles/app.css'
 
 createRoot(document.getElementById('root')!).render(
