@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import Anel from '../../components/Anel'
 import type { Tom } from '../../components/Etiqueta'
@@ -8,15 +8,9 @@ import { ordem } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
 import { useSessao } from './sessao'
 
-// Contas do seed. Só aparecem com VITE_MODO_DEMO=true (apresentação).
-const CONTAS_DEMO = [
-  { email: 'gerente@demo.local', rotulo: 'Gerente' },
-  { email: 'recepcao@demo.local', rotulo: 'Recepção' },
-  { email: 'ana@demo.local', rotulo: 'Personal (Ana)' },
-  { email: 'bruno@demo.local', rotulo: 'Personal (Bruno)' },
-]
-const SENHA_DEMO = 'senha123'
-const MODO_DEMO = import.meta.env.VITE_MODO_DEMO === 'true'
+// Contas do seed só com VITE_MODO_DEMO=true (apresentação). A flag é trocada no build:
+// sem ela, o import some e a senha demo não vai para o bundle de produção.
+const ContasDemo = import.meta.env.VITE_MODO_DEMO === 'true' ? lazy(() => import('./ContasDemo')) : null
 
 // O que o Flowfit garante, nos mesmos anéis que o personal e o gerente veem no dia a dia.
 const GARANTIAS: { titulo: string; texto: string; tom: Tom; fracao: number; centro: string }[] = [
@@ -100,22 +94,10 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {MODO_DEMO && (
-          <section className="demo" aria-labelledby="titulo-demo" style={ordem(3)}>
-            <h2 id="titulo-demo">Contas de demonstração</h2>
-            <ul className="contas-demo">
-              {CONTAS_DEMO.map((c, i) => (
-                <li key={c.email} style={ordem(i)}>
-                  <button type="button" className="conta-demo" disabled={enviando}
-                    onClick={() => void fazerLogin(c.email, SENHA_DEMO)}>
-                    <span className="conta-demo-perfil">{c.rotulo}</span>
-                    <span className="conta-demo-email">{c.email}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="texto-suave">Senha de todas: <code>{SENHA_DEMO}</code></p>
-          </section>
+        {ContasDemo && (
+          <Suspense fallback={null}>
+            <ContasDemo desabilitado={enviando} entrarCom={(e, s) => void fazerLogin(e, s)} />
+          </Suspense>
         )}
       </div>
     </main>
