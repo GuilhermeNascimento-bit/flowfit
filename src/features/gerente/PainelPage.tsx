@@ -5,7 +5,7 @@ import Carregando from '../../components/Carregando'
 import EstadoErro from '../../components/EstadoErro'
 import EstadoVazio from '../../components/EstadoVazio'
 import { descreverVencimento, formatarDiaExtenso } from '../../lib/datas'
-import { abrirAluno, ordem } from '../../lib/efeitos'
+import { marcarNavegacao, ordem } from '../../lib/efeitos'
 import { useCarregar } from '../../lib/useCarregar'
 import { Contagem } from '../../lib/useContagem'
 import Avisos from '../alunos/Avisos'
@@ -68,8 +68,8 @@ export default function PainelPage() {
                 const ciclo = cicloTreino(a.treino, a.statusTreino)
                 return (
                   <li key={a.id} style={ordem(i)}>
-                    <Link to={`/alunos/${a.id}`} className="linha-aluno brilho" viewTransition
-                      onClick={(e) => abrirAluno(e.currentTarget)}>
+                    <Link to={`/alunos/${a.id}`} className="linha-aluno" viewTransition
+                      onClick={() => marcarNavegacao('frente')}>
                       <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={36}
                         rotulo={a.treino ? `Treino ${descreverVencimento(a.treino.vence_em)}` : 'Sem treino'}>
                         {ciclo.diasRestantes ?? ''}

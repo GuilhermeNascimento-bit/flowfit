@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Anel from '../../components/Anel'
 import { formatarHora } from '../../lib/datas'
-import { celebrar } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { useCarregar } from '../../lib/useCarregar'
@@ -65,7 +64,6 @@ async function carregarPassagens(): Promise<Passagem[]> {
  */
 export default function CatracaVirtualPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const painelRef = useRef<HTMLDivElement>(null)
   const [camera, setCamera] = useState<EstadoCamera>('abrindo')
   const [ligada, setLigada] = useState(true)
   const [fase, setFase] = useState<Fase>({ tipo: 'aguardando' })
@@ -146,9 +144,8 @@ export default function CatracaVirtualPage() {
       if (error) throw error
       const r = data as unknown as RespostaPassagem
       if (r.passou && r.data_hora) {
+        // O "✓" do painel entra com scale/opacity curto (app.css): é a confirmação visual.
         setFase({ tipo: 'entrou', nome: fase.nome, codigo: fase.codigo, dataHora: r.data_hora })
-        const caixa = painelRef.current?.getBoundingClientRect()
-        if (caixa) celebrar(caixa.left + caixa.width / 2, caixa.top + caixa.height / 2, 28)
       } else if (r.motivo === 'expirada') {
         setFase({ tipo: 'expirou', nome: fase.nome })
       } else {
@@ -207,7 +204,7 @@ export default function CatracaVirtualPage() {
         </div>
 
         <div className="pilha">
-          <div ref={painelRef} className={`catraca-resultado ${tom}`} role="status" aria-live="assertive">
+          <div className={`catraca-resultado ${tom}`} role="status" aria-live="assertive">
             <PainelFase fase={fase} ligada={ligada} restante={restante} passando={passando} aoPassar={() => void passar()} />
           </div>
           {erro && <p className="erro" role="alert">{erro}</p>}

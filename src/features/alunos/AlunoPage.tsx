@@ -46,9 +46,8 @@ export default function AlunoPage() {
     // key: trocou de aluno, as seções começam do zero (anamnese aberta, formulários etc.).
     <div className="pilha ficha" key={aluno.id}>
       <Link to="/alunos" className="voltar" viewTransition onClick={() => marcarNavegacao('tras')}>← Alunos</Link>
-      <header className="cartao ficha-topo inclina">
+      <header className="cartao ficha-topo">
         <div className="ficha-titulo">
-          {/* Mesmos nomes de transição do cartão clicado na lista: o anel e o nome "voam" até aqui. */}
           <span className="ficha-anel">
             <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={72} espessura={5}
               rotulo={treinoAtivo ? `Treino ${descreverVencimento(treinoAtivo.vence_em)}` : 'Sem treino'}>

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import Carregando from '../../components/Carregando'
 import Marcar from '../../components/Marcar'
 import { formatarData } from '../../lib/datas'
-import { celebrarEm, ordem } from '../../lib/efeitos'
+import { ordem } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { useCarregar } from '../../lib/useCarregar'
@@ -104,7 +104,7 @@ function PainelRosto({ aluno, aoMudar }: { aluno: AlunoBio; aoMudar(): void }) {
   const leitura = useRostoAoVivo(videoRef, aceitou && camera === 'pronta' && !ocupado)
 
   // Três leituras seguidas viram uma média: cadastro mais estável do que uma foto só.
-  async function capturar(botao: HTMLElement) {
+  async function capturar() {
     const video = videoRef.current
     if (!video) return
     setErro(null)
@@ -127,7 +127,6 @@ function PainelRosto({ aluno, aoMudar }: { aluno: AlunoBio; aoMudar(): void }) {
       })
       if (error) throw error
       setMensagem(`Rosto de ${aluno.nome} cadastrado. Já dá para testar na catraca virtual.`)
-      celebrarEm(botao)
       aoMudar()
     } catch (e) {
       setErro(mensagemDeErro(e))
@@ -174,14 +173,14 @@ function PainelRosto({ aluno, aoMudar }: { aluno: AlunoBio; aoMudar(): void }) {
             {camera !== 'pronta' ? '' : leitura ? 'Rosto encontrado. Pode capturar.' : 'Procurando um rosto…'}
           </p>
           <button type="button" className="botao primario" disabled={camera !== 'pronta' || ocupado}
-            onClick={(e) => void capturar(e.currentTarget)}>
+            onClick={() => void capturar()}>
             {ocupado ? 'Capturando…' : aluno.rostoEm ? 'Capturar de novo' : 'Capturar rosto'}
           </button>
         </>
       )}
 
       {erro && <p className="erro" role="alert">{erro}</p>}
-      {mensagem && <p className="sucesso-texto" role="status">{mensagem}</p>}
+      {mensagem && <p className="sucesso-texto concluido" role="status">{mensagem}</p>}
 
       {aluno.rostoEm && (
         <div className="acoes">

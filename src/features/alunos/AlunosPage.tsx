@@ -6,7 +6,7 @@ import Carregando from '../../components/Carregando'
 import Etiqueta from '../../components/Etiqueta'
 import EstadoVazio from '../../components/EstadoVazio'
 import { descreverVencimento, formatarDiaExtenso } from '../../lib/datas'
-import { abrirAluno, ordem } from '../../lib/efeitos'
+import { marcarNavegacao, ordem } from '../../lib/efeitos'
 import { Contagem } from '../../lib/useContagem'
 import { useCarregar } from '../../lib/useCarregar'
 import { iniciais, primeiroNome } from '../aluno/textos'
@@ -124,7 +124,7 @@ function InicioPersonal() {
               const motivo = a.pendencias[0]!
               return (
                 <li key={a.id} style={ordem(i)}>
-                  <Link to={`/alunos/${a.id}`} className="rosto" viewTransition onClick={(e) => abrirAluno(e.currentTarget)}
+                  <Link to={`/alunos/${a.id}`} className="rosto" viewTransition onClick={() => marcarNavegacao('frente')}
                     aria-label={`${a.nome}: ${motivo.texto}`}>
                     <Anel fracao={ciclo.tom === 'neutro' ? 1 : ciclo.fracao} tom={motivo.tom} tamanho={64} espessura={4}>
                       {iniciais(a.nome)}
@@ -179,7 +179,7 @@ function CartaoAluno({ aluno, status }: { aluno: AlunoLista; status: StatusTrein
   const pendencias = pendenciasAluno(status, aluno.anamnese, aluno.pedidosAbertos)
   return (
     <Link to={`/alunos/${aluno.id}`} className="linha-aluno cartao-aluno" viewTransition
-      onClick={(e) => abrirAluno(e.currentTarget)}>
+      onClick={() => marcarNavegacao('frente')}>
       <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={48} espessura={4}>{iniciais(aluno.nome)}</Anel>
       <span className="linha-aluno-corpo">
         <span className="cartao-aluno-topo">
@@ -216,8 +216,8 @@ function LinhaAluno({ aluno, status, mostrarPersonal }: {
   const vencimento = aluno.treino ? `Treino ${descreverVencimento(aluno.treino.vence_em)}` : 'Ainda sem treino'
 
   return (
-    <Link to={`/alunos/${aluno.id}`} className="linha-aluno brilho" viewTransition
-      onClick={(e) => abrirAluno(e.currentTarget)}>
+    <Link to={`/alunos/${aluno.id}`} className="linha-aluno" viewTransition
+      onClick={() => marcarNavegacao('frente')}>
       <Anel fracao={ciclo.fracao} tom={ciclo.tom} tamanho={40} rotulo={vencimento}>
         {ciclo.diasRestantes ?? ''}
       </Anel>
