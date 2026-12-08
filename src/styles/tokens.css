@@ -11,6 +11,13 @@
   --branco: #ffffff;
   --borda: #e4dfd7;
   --texto-secundario: #5c5a57;
+  --texto-sobre-grafite: #b9b6b0; /* texto secundário em fundo grafite */
+  --grafite-2: #2a2a2f; /* item ativo e rodapé da lateral */
+
+  /* Tons claros (badges) */
+  --coral-claro: #ffe3da;
+  --menta-claro: #ddf5ee;
+  --sol-claro: #fff3cc;
 
   /* Destaques por perfil */
   --coral: #ff5a36;

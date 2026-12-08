@@ -14,6 +14,8 @@ Projeto de aprendizado e portfólio (GitHub público). Prioridades, em ordem: l�
 - Todo código fica dentro de `src/` (front) e `supabase/` (migrations, seeds, funções). Nada solto na raiz.
 
 ## Identidade visual — Família Pulso (OBRIGATÓRIO)
+- Fonte da verdade do visual: docs/flowfit-referencia/. Toda tela nova segue esses componentes e valores.
+- Componentes base em `src/components/pulso/`. Bloco da referência sem função no sistema fica igual, desativado, com "em breve". Gerente no PC usa o menu lateral grafite (padrão da recepcao-desktop).
 - Uma marca só; cada perfil tem UMA cor de destaque. O resto é fixo.
 - Fontes: Archivo (800) nos títulos, Inter (400–700) no texto.
 - Neutros fixos: Grafite #16161A (texto, fundos escuros), Areia #F6F3EE (fundo do app), Branco #FFFFFF (cards), Borda #E4DFD7, Texto secundário #5C5A57.

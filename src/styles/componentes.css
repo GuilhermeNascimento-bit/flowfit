@@ -36,17 +36,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 .conteudo:focus { outline: none; }
 .numero { font-family: var(--fonte-titulo); font-weight: 800; font-variant-numeric: tabular-nums; }
 
-/* Marca ------------------------------------------------------------------- */
-.marca { display: inline-flex; align-items: center; gap: 8px; }
-.marca svg { flex-shrink: 0; display: block; }
-.marca-fundo { fill: var(--accent); }
-.marca-onda { stroke: var(--grafite); }
-/* Sem perfil o destaque é Grafite: a onda vira branca para aparecer no quadrado. */
-:root:not([data-role]) .marca-onda { stroke: var(--branco); }
-.marca-nome { font-family: var(--fonte-titulo); font-weight: 800; font-size: 1.375rem; line-height: 1; letter-spacing: -0.01em; }
-.marca-flow { color: var(--grafite); }
-.marca-fit { color: var(--accent); }
-
 /* Estrutura --------------------------------------------------------------- */
 .pilha { display: flex; flex-direction: column; gap: var(--espaco-3); }
 
@@ -128,7 +117,7 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
   }
   .com-lateral .topo-marca { flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 10px; }
   /* Sobre o grafite, "flow" fica branco para continuar legível. */
-  .com-lateral .marca-flow { color: var(--cor-lateral-ativo); }
+  .com-lateral .p-logo-flow { color: var(--cor-lateral-ativo); }
   .com-lateral .topo-academia { color: var(--cor-lateral-texto); }
   .com-lateral .menu { display: flex; flex-direction: column; gap: 2px; margin-top: var(--espaco-5); flex: 1; }
   .com-lateral .menu a {
