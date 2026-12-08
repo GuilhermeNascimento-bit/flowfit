@@ -2,11 +2,11 @@ import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   // Build de produção nunca sai com as contas demo (a senha do seed iria junto).
   // A flag mora em .env.development.local; se aparecer num build de produção, falha aqui.
-  if (mode === 'production' && loadEnv(mode, process.cwd(), 'VITE_').VITE_MODO_DEMO === 'true') {
-    throw new Error('VITE_MODO_DEMO=true num build de produção. Tire a flag de .env.local/.env.production*.')
+  if (command === 'build' && mode !== 'development' && loadEnv(mode, process.cwd(), 'VITE_').VITE_MODO_DEMO === 'true') {
+    throw new Error('VITE_MODO_DEMO=true num build. Tire a flag de .env.local/.env.production*.')
   }
   return {
   plugins: [react()],

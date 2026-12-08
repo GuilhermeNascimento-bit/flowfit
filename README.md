@@ -123,7 +123,7 @@ npm run db:reset   # dados de demonstração zerados, com datas relativas a hoje
 npm run dev        # abra http://localhost:5173
 ```
 
-3. Confira que o `.env.local` tem `VITE_MODO_DEMO=true`: a tela de login mostra botões "entrar como...".
+3. Crie `.env.development.local` com `VITE_MODO_DEMO=true` (nunca no `.env.local`: o build de produção falha com a flag ligada): a tela de login mostra botões "entrar como...".
 
 Rode o `db:reset` sempre no dia da apresentação: o seed calcula vencimentos a partir da data atual (a Joana sempre "vence em 3 dias").
 
@@ -168,4 +168,4 @@ Contas do seed (senha `senha123`): `gerente@demo.local`, `recepcao@demo.local`, 
 | "Sem conexão com o servidor" | Docker fechado ou Supabase parado: abra o Docker e rode `npm run db:start` |
 | Dados bagunçados de um ensaio | `npm run db:reset` |
 | Câmera não abre | Use Chrome ou Edge em `http://localhost:5173` e libere a câmera no cadeado da barra de endereço |
-| Login sem botões de demo | `VITE_MODO_DEMO=true` no `.env.local` e reinicie o `npm run dev` |
+| Login sem botões de demo | `VITE_MODO_DEMO=true` no `.env.development.local` e reinicie o `npm run dev` |
