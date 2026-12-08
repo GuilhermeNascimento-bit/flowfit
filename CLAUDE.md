@@ -25,10 +25,10 @@ Projeto de aprendizado e portfólio (GitHub público). Prioridades, em ordem: l�
 academia (com regras configuráveis), usuario (perfil, academia, disponível), aluno (sem dados de saúde), anamnese (separada, dado sensível), treino (um ativo por aluno, histórico mantido), pedido_ajuste, justificativa, acesso (catraca), auditoria.
 
 ## Regras de negócio (o coração do projeto: implementar e TESTAR)
-1. **Atribuição justa:** ao cadastrar um aluno, ele vai para o personal ativo e disponível da academia com MENOS alunos ativos. Empate: quem recebeu a última atribuição há mais tempo. Rodar numa transação com lock para dois cadastros simultâneos não caírem no mesmo personal.
+1. **Atribuição justa:** ao cadastrar um aluno, ele vai para o personal ativo e disponível da academia com MENOS alunos ativos. Empate: quem recebeu a última atribuição há mais tempo. Troca manual pelo gerente também conta como atribuição. O gerente só pode passar um aluno para personal **disponível** (aluno nunca fica com quem está de férias); mudar isso só se o cliente pedir. Rodar numa transação com lock para dois cadastros simultâneos não caírem no mesmo personal.
 2. **Prazo da anamnese:** configurável por academia (padrão 7 dias). Passou do prazo sem anamnese concluída → status "atrasada" e aparece no painel do gerente.
 3. **Ciclo do treino:** validade configurável (padrão 60 dias). Aviso para personal e aluno X dias antes (padrão 7, configurável). Ao atualizar o treino, o anterior vai para o histórico e começa um novo ciclo.
-4. **Justificativa conferida pela catraca:** se o personal justificar um treino vencido com "não encontrei o aluno", o sistema cruza com a tabela `acesso`. Se o aluno teve ao menos 1 acesso entre o vencimento e a data da justificativa → justificativa marcada como "contestada" para o gerente.
+4. **Justificativa conferida pela catraca:** se o personal justificar um treino vencido com "não encontrei o aluno", o sistema cruza com a tabela `acesso`. Se o aluno teve ao menos 1 acesso entre o vencimento e o **momento** em que a justificativa foi registrada (instante, não o dia inteiro) → justificativa marcada como "contestada" para o gerente.
 5. **Aluno sempre avisado:** a notificação de vencimento ao aluno sai mesmo quando há justificativa.
 6. **Auditoria:** toda leitura e alteração de anamnese e toda alteração de treino/justificativa gravam (quem, o quê, quando). Leitura de anamnese só por RPC que registra o acesso.
 
