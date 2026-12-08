@@ -81,3 +81,44 @@ export function validarRegras(r: RegrasAcademia): ErrosRegras {
   if (!TERMOS[r.versao_termo_atual]) erros.versao_termo_atual = 'Versão sem texto cadastrado.'
   return erros
 }
+
+// Telas da referência visual ---------------------------------------------------
+
+/** Treino "em dia" = treino ativo que ainda não venceu (em dia ou vencendo). */
+const EM_DIA: ReadonlySet<string> = new Set(['em_dia', 'vencendo'])
+
+export interface EmDiaPersonal {
+  total: number
+  emDia: number
+  /** 0 a 1; null quando o personal não tem alunos. */
+  fracao: number | null
+}
+
+/** "Treinos em dia por personal": proporção dos alunos de cada personal com treino em dia. */
+export function emDiaPorPersonal(alunos: AlunoComStatus[]): Map<string, EmDiaPersonal> {
+  const mapa = new Map<string, EmDiaPersonal>()
+  for (const a of alunos) {
+    if (!a.personalId) continue
+    const e = mapa.get(a.personalId) ?? { total: 0, emDia: 0, fracao: null }
+    e.total += 1
+    if (EM_DIA.has(a.statusTreino)) e.emDia += 1
+    e.fracao = e.emDia / e.total
+    mapa.set(a.personalId, e)
+  }
+  return mapa
+}
+
+const DIA_MS = 86_400_000
+
+/** Dias inteiros desde o último acesso na catraca (sem acesso: desde o cadastro). */
+export function diasSemVir(ultimoAcesso: string | null, criadoEm: string, agora: Date = new Date()) {
+  const desde = new Date(ultimoAcesso ?? criadoEm).getTime()
+  return Math.max(0, Math.floor((agora.getTime() - desde) / DIA_MS))
+}
+
+/** Alunos que não vêm há `dias` ou mais ("Sumidos há 15+ dias"). */
+export function sumidos<T extends { ultimo_acesso: string | null; criado_em: string }>(
+  linhas: T[], dias = 15, agora: Date = new Date(),
+): T[] {
+  return linhas.filter((l) => diasSemVir(l.ultimo_acesso, l.criado_em, agora) >= dias)
+}

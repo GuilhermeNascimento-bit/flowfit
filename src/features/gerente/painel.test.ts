@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AlunoLista } from '../alunos/dados'
-import { calcularPendencias, cargaPorPersonal, comStatus, validarRegras } from './painel'
+import { calcularPendencias, cargaPorPersonal, comStatus, diasSemVir, emDiaPorPersonal, sumidos, validarRegras } from './painel'
 
 const agora = new Date('2026-12-07T12:00:00Z')
 const em = (dias: number) => new Date(agora.getTime() + dias * 86_400_000).toISOString()
@@ -58,5 +58,32 @@ describe('validarRegras', () => {
     expect(Object.keys(validarRegras({ ...ok, prazo_anamnese_dias: 0, validade_treino_dias: 400, versao_termo_atual: 'v9' })).sort())
       .toEqual(['prazo_anamnese_dias', 'validade_treino_dias', 'versao_termo_atual'])
     expect(validarRegras({ ...ok, prazo_anamnese_dias: 2.5 })).toHaveProperty('prazo_anamnese_dias')
+  })
+})
+
+describe('emDiaPorPersonal', () => {
+  it('conta só treino não vencido como em dia; ignora aluno sem personal', () => {
+    const m = emDiaPorPersonal(alunos)
+    // p1: em dia, vencido, justificado, vencendo → 2 de 4
+    expect(m.get('p1')).toEqual({ total: 4, emDia: 2, fracao: 0.5 })
+    expect(m.get('p2')).toEqual({ total: 1, emDia: 0, fracao: 0 })
+    expect([...m.keys()].sort()).toEqual(['p1', 'p2'])
+  })
+})
+
+describe('diasSemVir / sumidos', () => {
+  it('conta do último acesso; sem acesso conta do cadastro', () => {
+    expect(diasSemVir(em(-18), em(-100), agora)).toBe(18)
+    expect(diasSemVir(null, em(-3), agora)).toBe(3)
+    expect(diasSemVir(em(1), em(-3), agora)).toBe(0) // relógio adiantado não dá negativo
+  })
+
+  it('15 dias ou mais é sumido', () => {
+    const linhas = [
+      { id: 'a', ultimo_acesso: em(-15), criado_em: em(-90) },
+      { id: 'b', ultimo_acesso: em(-14), criado_em: em(-90) },
+      { id: 'c', ultimo_acesso: null, criado_em: em(-20) },
+    ]
+    expect(sumidos(linhas, 15, agora).map((l) => l.id)).toEqual(['a', 'c'])
   })
 })

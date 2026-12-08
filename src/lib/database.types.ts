@@ -540,6 +540,11 @@ isOneToOne: false
                            },
 "treino_por_token":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"ultimos_acessos":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "aluno_id": string,"criado_em": string,"ultimo_acesso": string
+            }[]
                            }
           }
           Enums: {
