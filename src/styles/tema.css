@@ -1,116 +1,51 @@
 /*
- * Identidade "Brasa": carvão quente com o vermelho da anilha de 25 kg como cor da marca.
- * O vermelho da marca aparece no logotipo, no botão principal, no menu ativo e no brilho do fundo.
- * Status continuam vindo das anilhas (vermelha = vencido, amarela = vencendo, verde = em dia,
- * azul = informação) e sempre têm texto junto, então não dependem só da cor.
- * Escuro por padrão; claro por escolha (data-tema="claro") ou pelo sistema no modo automático.
+ * Tema único (claro) da Família Pulso. Os nomes --cor-* continuam sendo a API dos outros CSS;
+ * aqui eles só apontam para os tokens de tokens.css. Não existe mais tema escuro.
+ * Status (vencido, vencendo, em dia, informação) sempre têm texto junto: não dependem só da cor.
  */
 :root {
   color-scheme: light;
-  --cor-fundo: #f6f2f1;
-  --cor-superficie: #ffffff;
-  --cor-superficie-2: #faf6f5;
-  --cor-texto: #1d1514;
-  --cor-texto-suave: #6a5b59;
-  --cor-borda: #e6dcda;
+  --cor-fundo: var(--areia);
+  --cor-superficie: var(--branco);
+  --cor-superficie-2: var(--areia);
+  --cor-texto: var(--grafite);
+  --cor-texto-suave: var(--texto-secundario);
+  --cor-borda: var(--borda);
   /* Borda de campo de formulário: precisa de 3:1 (WCAG 1.4.11); a --cor-borda é só divisória. */
-  --cor-borda-campo: #8f7f7d;
-  --cor-marca: #d1221c;
-  --cor-primaria: #d1221c;
-  --cor-primaria-texto: #ffffff;
-  --cor-lateral: #150f0f;
-  --cor-lateral-texto: #c4b6b4;
-  --cor-lateral-ativo: #ffffff;
-  --cor-foco: #ff8a80;
-  /* Links e destaque de hover: vermelho legível (≥ 4,5:1) sobre a superfície. */
-  --cor-destaque: #b8211b;
+  --cor-borda-campo: #8a857e;
+  --cor-marca: var(--accent);
+  --cor-primaria: var(--accent);
+  --cor-primaria-texto: var(--on-accent);
+  --cor-lateral: var(--grafite);
+  --cor-lateral-texto: #c9c5bf;
+  --cor-lateral-ativo: var(--branco);
+  --cor-foco: var(--grafite);
+  /* Links: grafite sublinhado (legível em qualquer perfil, inclusive Sol e Menta). */
+  --cor-destaque: var(--grafite);
 
-  /* Anilhas: --anilha-* é o preenchimento (anel, ponto); --cor-* é texto legível sobre a superfície. */
-  --anilha-vermelha: #d62f2f;
-  --anilha-amarela: #f2b705;
-  --anilha-verde: #1e8a4c;
-  --anilha-azul: #2563c9;
-  --anilha-trilho: #ece3e1;
-  --cor-perigo: #b8211b;
-  /* Fundo do botão de perigo: texto branco por cima com ≥ 4,5:1 (6,4:1 aqui). */
-  --cor-perigo-fundo: #b8211b;
-  --cor-perigo-fundo-hover: #9c1b16;
+  /* Status: preenchimento (--anilha-*) e texto legível sobre branco (--cor-*). */
+  --anilha-vermelha: #d93a2b;
+  --anilha-amarela: #e9a800;
+  --anilha-verde: #1f8a5b;
+  --anilha-azul: #2f5bea;
+  --anilha-trilho: var(--borda);
+  --cor-perigo: #b42318;
+  /* Fundo do botão de perigo: texto branco por cima com ≥ 4,5:1. */
+  --cor-perigo-fundo: #b42318;
+  --cor-perigo-fundo-hover: #912018;
   --cor-alerta: #8a5a00;
-  --cor-sucesso: #1b7a44;
-  --cor-info: #2158b3;
+  --cor-sucesso: #1b7a4f;
+  --cor-info: #2448c2;
 
-  --fonte: 'Barlow', system-ui, 'Segoe UI', sans-serif;
-  --fonte-numeros: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
-  --raio: 14px;
-  --raio-pequeno: 8px;
+  --fonte: var(--fonte-texto);
+  --fonte-numeros: var(--fonte-titulo);
+  --raio: var(--raio-card);
+  --raio-pequeno: var(--raio-input);
   --espaco-1: 4px;
   --espaco-2: 8px;
   --espaco-3: 16px;
   --espaco-4: 24px;
   --espaco-5: 40px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) {
-    color-scheme: dark;
-    --cor-fundo: #0f0b0b;
-    --cor-superficie: #1a1414;
-    --cor-superficie-2: #221a1a;
-    --cor-texto: #f5efee;
-    --cor-texto-suave: #b4a5a3;
-    --cor-borda: #2e2524;
-    --cor-borda-campo: #75605e;
-    --cor-marca: #e0261f;
-    --cor-primaria: #e0261f;
-    --cor-primaria-texto: #ffffff;
-    --cor-lateral: #120d0d;
-    --cor-lateral-texto: #b4a5a3;
-    --cor-lateral-ativo: #ffffff;
-    --cor-foco: #ff8a80;
-    --cor-destaque: #ff8a80;
-    --anilha-vermelha: #ff5a4f;
-    --anilha-amarela: #f5c842;
-    --anilha-verde: #4cc38a;
-    --anilha-azul: #6ea8ff;
-    --anilha-trilho: #33292a;
-    --cor-perigo: #ff7b72;
-    /* A anilha vermelha do escuro (#ff5a4f) dá só 3:1 com branco; aqui 5,6:1. */
-    --cor-perigo-fundo: #c62a22;
-    --cor-perigo-fundo-hover: #ab231c;
-    --cor-alerta: #f5c842;
-    --cor-sucesso: #5fd39b;
-    --cor-info: #8bb8ff;
-  }
-}
-
-:root[data-tema='escuro'] {
-  color-scheme: dark;
-  --cor-fundo: #0f0b0b;
-  --cor-superficie: #1a1414;
-  --cor-superficie-2: #221a1a;
-  --cor-texto: #f5efee;
-  --cor-texto-suave: #b4a5a3;
-  --cor-borda: #2e2524;
-  --cor-borda-campo: #75605e;
-  --cor-marca: #e0261f;
-  --cor-primaria: #e0261f;
-  --cor-primaria-texto: #ffffff;
-  --cor-lateral: #120d0d;
-  --cor-lateral-texto: #b4a5a3;
-  --cor-lateral-ativo: #ffffff;
-  --cor-foco: #ff8a80;
-  --cor-destaque: #ff8a80;
-  --anilha-vermelha: #ff5a4f;
-  --anilha-amarela: #f5c842;
-  --anilha-verde: #4cc38a;
-  --anilha-azul: #6ea8ff;
-  --anilha-trilho: #33292a;
-  --cor-perigo: #ff7b72;
-  --cor-perigo-fundo: #c62a22;
-  --cor-perigo-fundo-hover: #ab231c;
-  --cor-alerta: #f5c842;
-  --cor-sucesso: #5fd39b;
-  --cor-info: #8bb8ff;
 }
 
 *,
@@ -128,6 +63,12 @@ body {
   color: var(--cor-texto);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 @media (prefers-reduced-motion: reduce) {

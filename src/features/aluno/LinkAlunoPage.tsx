@@ -13,6 +13,7 @@ import { cicloTreino } from '../alunos/status'
 import { lerTreino, totalExercicios } from '../alunos/treino'
 import TreinoDivisoes from '../alunos/TreinoDivisoes'
 import { primeiroNome, textoAvisoAluno } from './textos'
+import { usePapelVisual } from '../../lib/papel'
 
 interface RespostaLink {
   aluno_nome: string
@@ -28,6 +29,7 @@ async function carregar(token: string): Promise<RespostaLink> {
 }
 
 export default function LinkAlunoPage() {
+  usePapelVisual('aluno') // link do aluno: destaque Coral
   const { token = '' } = useParams()
   const pagina = useCarregar(() => carregar(token), token)
 

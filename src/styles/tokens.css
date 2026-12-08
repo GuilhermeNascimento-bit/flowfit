@@ -1,0 +1,43 @@
+/*
+ * Família Pulso: identidade visual oficial do Flowfit (ver CLAUDE.md do projeto).
+ * Uma marca só; cada perfil tem UMA cor de destaque (--accent / --on-accent).
+ * O perfil vem do atributo data-role no <html> (lib/papel.ts). Sem perfil (login, 404): Grafite.
+ * Cores chapadas: nada de degradê, blur, brilho ou sombra pesada.
+ */
+:root {
+  /* Neutros fixos */
+  --grafite: #16161a;
+  --areia: #f6f3ee;
+  --branco: #ffffff;
+  --borda: #e4dfd7;
+  --texto-secundario: #5c5a57;
+
+  /* Destaques por perfil */
+  --coral: #ff5a36;
+  --menta: #3cc6a5;
+  --azul: #2f5bea;
+  --sol: #ffc233;
+
+  /* Destaque ativo: neutro (Grafite) até saber o perfil */
+  --accent: var(--grafite);
+  --on-accent: var(--branco);
+
+  /* Fontes */
+  --fonte-titulo: 'Archivo', system-ui, 'Segoe UI', sans-serif;
+  --fonte-texto: 'Inter', system-ui, 'Segoe UI', sans-serif;
+
+  /* Raios */
+  --raio-card: 18px;
+  --raio-botao: 18px;
+  --raio-input: 16px;
+
+  /* Movimento: só transform e opacity, até 200 ms */
+  --duracao: 160ms;
+  --duracao-max: 200ms;
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-role='aluno'] { --accent: var(--coral); --on-accent: var(--grafite); }
+:root[data-role='personal'] { --accent: var(--menta); --on-accent: var(--grafite); }
+:root[data-role='gerente'] { --accent: var(--azul); --on-accent: var(--branco); }
+:root[data-role='recepcao'] { --accent: var(--sol); --on-accent: var(--grafite); }

@@ -20,8 +20,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.1",
-    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "@vladmandic/face-api": "^1.7.15",
     "react": "^19.3.1",

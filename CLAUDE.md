@@ -7,11 +7,27 @@ Problema central: garantir que **nenhum aluno fique sem anamnese e treino** e qu
 Projeto de aprendizado e portfólio (GitHub público). Prioridades, em ordem: lógica correta > segurança dos dados > código legível > visual.
 
 ## Stack
-- Front: React + Vite + TypeScript, React Router, CSS com custom properties (tema claro/escuro)
+- Front: React + Vite + TypeScript, React Router, CSS com custom properties (tokens da Família Pulso em `src/styles/tokens.css`, tema claro único)
 - Back: Supabase (Postgres, Auth, Row Level Security, funções SQL/RPC)
 - Testes: Vitest para as regras de negócio
 - Idioma da interface: pt-BR. Fuso: America/Sao_Paulo. Datas guardadas em UTC (timestamptz).
 - Todo código fica dentro de `src/` (front) e `supabase/` (migrations, seeds, funções). Nada solto na raiz.
+
+## Identidade visual — Família Pulso (OBRIGATÓRIO)
+- Uma marca só; cada perfil tem UMA cor de destaque. O resto é fixo.
+- Fontes: Archivo (800) nos títulos, Inter (400–700) no texto.
+- Neutros fixos: Grafite #16161A (texto, fundos escuros), Areia #F6F3EE (fundo do app), Branco #FFFFFF (cards), Borda #E4DFD7, Texto secundário #5C5A57.
+- Destaque por perfil:
+  - Aluno: Coral #FF5A36 (texto sobre ele: #16161A)
+  - Personal: Menta #3CC6A5 (texto sobre ele: #16161A)
+  - Gerente: Azul #2F5BEA (texto sobre ele: #FFFFFF)
+  - Recepção: Sol #FFC233 (texto sobre ele: #16161A)
+- Logo: quadrado arredondado na cor do perfil com uma onda grafite + "flow" grafite e "fit" na cor do perfil.
+- Cantos: cards 18px, botões 18px, inputs 16px.
+- PROIBIDO: degradês, glassmorphism/backdrop-filter/blur, brilho neon, sombras pesadas, animação em tudo. Cores chapadas.
+- Animações: só transform e opacity, até 200ms, e respeitar prefers-reduced-motion.
+- Nenhum componente padrão do navegador (date, select, checkbox, radio, alert).
+- Implementação: tokens em `src/styles/tokens.css`; `--accent`/`--on-accent` mudam pelo `data-role` no `<html>` (`usePapelVisual` em `src/lib/papel.ts`). Sem perfil (login, 404): destaque Grafite. Tema escuro removido.
 
 ## Perfis
 | Perfil | Acesso | Faz |
