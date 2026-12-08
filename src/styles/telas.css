@@ -1,0 +1,235 @@
+/*
+ * Estrutura e telas iniciais da Família Pulso (docs/flowfit-referencia/*.html).
+ * Valores copiados da referência; o que não existe nela segue o mesmo padrão (comentado).
+ * Ponto de quebra do PC: 900px (igual a lib/useMidia.ts).
+ */
+
+/* Estrutura ------------------------------------------------------------------------------------ */
+.p-app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f6f3ee;
+  font-family: var(--fonte-texto);
+  color: #16161a;
+}
+/* Celular (referência): padding 24px 18px 12px. */
+.p-app-conteudo { flex: 1; width: 100%; min-width: 0; box-sizing: border-box; padding: 24px 18px 12px; }
+.p-app-conteudo:focus { outline: none; }
+/* Telas antigas (fora da referência) mantêm a largura de leitura que tinham. */
+.p-app-conteudo > :not(.p-tela) { max-width: 1040px; margin-inline: auto; }
+.p-app-nav { position: sticky; bottom: 0; z-index: 10; }
+.p-app-lateral { display: none; }
+
+/* Personal e aluno: app de celular, também no PC (coluna estreita). */
+.p-app-celular { width: 100%; max-width: 480px; margin-inline: auto; }
+
+@media (min-width: 900px) {
+  .p-app-com-lateral { flex-direction: row; align-items: stretch; }
+  .p-app-com-lateral .p-app-lateral { display: block; flex-shrink: 0; }
+  .p-app-com-lateral .p-app-nav { display: none; }
+  /* recepcao-desktop.html: main padding 32px 36px. */
+  .p-app-com-lateral .p-app-conteudo { padding: 32px 36px; }
+  /* recepcao-desktop.html: a linha das colunas ocupa o resto da altura da tela. */
+  .p-app-com-lateral .p-app-conteudo:has(> .p-tela-pc) { display: flex; flex-direction: column; }
+  .p-app-com-lateral .p-tela-pc { flex: 1; }
+}
+
+/* Telas ---------------------------------------------------------------------------------------- */
+.p-tela { display: flex; flex-direction: column; line-height: normal; }
+.p-tela-celular { gap: 14px; }
+.p-tela-pc { gap: 24px; }
+
+.p-cabeca { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.p-cabeca-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.p-secao-cabeca { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.p-secao-cabeca-base { align-items: baseline; }
+.p-secao-cabeca h2 { display: flex; align-items: center; gap: 8px; }
+
+/* Listas dentro dos cards */
+/* A lista herda o gap do card (personal.html: linhas são filhas diretas do card, gap 6). */
+.p-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: inherit; }
+/* personal.html: linha da pendência (gap 10, min-height 44). */
+.p-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.p-linha-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+a.p-linha:hover .p-item-nome,
+a.p-linha:hover .p-item-nome-pc { text-decoration: underline; text-underline-offset: 2px; }
+a.p-linha:focus-visible { outline: 2px solid #16161a; outline-offset: 2px; }
+/* recepcao-desktop.html: linha da fila (gap 14, padding 12px 0, filete no topo). */
+.p-linha-pc { display: flex; align-items: center; gap: 14px; }
+.p-linha-fila { padding: 12px 0; border-top: 1px solid #e4dfd7; }
+.p-linha-vazia { padding: 4px 0; }
+.p-link-mais { padding-top: 12px; font-size: 13px; font-weight: 600; color: #16161a; text-underline-offset: 2px; }
+
+/* KPIs: gerente.html (2 colunas, gap 10) e recepcao-desktop.html (3 colunas, gap 16). */
+.p-kpis { display: grid; }
+.p-kpis-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.p-kpis-3, .p-kpis-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.p-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1199px) { .p-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .p-kpis-3 { grid-template-columns: minmax(0, 1fr); } }
+
+/* gerente.html: "Treinos em dia por personal" (card com gap 12; linha com gap 5). */
+.p-em-dia { gap: 12px; }
+.p-em-dia-linha { display: flex; flex-direction: column; gap: 5px; }
+.p-em-dia-texto { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.p-em-dia-nome { font-weight: 600; }
+.p-em-dia-valor, .p-em-dia-obs { color: #5c5a57; font-weight: 400; }
+
+/* recepcao-desktop.html: barra do topo, colunas e fila --------------------------------------- */
+.p-recepcao-topo { display: flex; gap: 16px; align-items: center; }
+.p-busca {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px; /* referência: 52px de conteúdo + 1px de borda em cima e embaixo */
+  box-sizing: border-box;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e4dfd7;
+  color: #5c5a57;
+  cursor: text;
+}
+.p-busca svg { flex-shrink: 0; }
+.p-busca-campo {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  color: #16161a;
+}
+.p-busca-campo::placeholder { color: #5c5a57; opacity: 1; }
+/* Foco de campo (regra da Pulso): borda grafite + 2º contorno na cor do perfil. */
+.p-busca:focus-within { border-color: #16161a; outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.p-recepcao-colunas { flex: 1; min-height: 0; display: flex; gap: 20px; align-items: stretch; }
+.p-recepcao-lado { align-self: flex-start; }
+.p-recepcao-colunas > .p-fila { flex: 1.25; min-width: 0; }
+.p-recepcao-lado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 1099px) {
+  .p-recepcao-colunas { flex-direction: column; align-items: stretch; }
+  .p-recepcao-lado { align-self: stretch; }
+}
+@media (max-width: 699px) {
+  .p-recepcao-topo { flex-wrap: wrap; }
+  .p-recepcao-topo .p-busca { flex-basis: 100%; }
+  .p-recepcao-topo .p-botao { flex: 1; }
+}
+
+/* A seção da fila não tem gap: o cabeçalho tem padding-bottom 12 e cada linha um filete. */
+.p-card-secao.p-fila { gap: 0; }
+.p-card-secao.p-fila .p-secao-cabeca { padding-bottom: 12px; }
+
+/* "Atribuir personal": opção (gap 12, padding 10px 12px, raio 14); a escolhida tem borda 2px grafite. */
+.p-opcao { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e4dfd7; border-radius: 14px; }
+.p-opcao-escolhida { border: 2px solid #16161a; }
+.p-opcao-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.p-opcao-nome { display: flex; align-items: center; gap: 8px; }
+.p-opcao-numero { font-size: 13px; color: #5c5a57; width: 70px; text-align: right; flex-shrink: 0; }
+
+/* "Personal externo": card grafite em linha (gap 16), ícone na cor do perfil. */
+.p-externo.p-card-linha { gap: 16px; }
+.p-externo-icone { color: var(--accent); display: flex; }
+.p-externo-titulo { font-weight: 700; font-size: 16px; }
+
+/* aluno.html ------------------------------------------------------------------------------------ */
+.p-vence { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.p-vence-rotulo { font-weight: 600; }
+.p-vence-valor { font-weight: 700; }
+.p-rodape-aluno { text-align: center; padding: 4px 0 8px; }
+
+/* Fora da referência, no padrão dos componentes ------------------------------------------------- */
+.p-divisoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-exercicio { padding: 6px 0; }
+.p-aviso-texto { font-weight: 500; }
+.p-avisos { transition: opacity 160ms var(--curva); }
+.p-avisos.saindo { opacity: 0; }
+.p-resultados .p-linha-pc { padding: 8px 0; }
+
+.p-form { display: flex; flex-direction: column; gap: 10px; }
+.p-campo { display: flex; flex-direction: column; gap: 6px; }
+.p-campo-texto {
+  width: 100%;
+  min-height: 96px;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid #e4dfd7;
+  background: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #16161a;
+  resize: vertical;
+}
+.p-campo-texto::placeholder { color: #5c5a57; opacity: 1; }
+.p-campo-texto:focus-visible { border-color: #16161a; outline: 2px solid var(--accent); outline-offset: 2px; }
+.p-erro { margin: 0; font-size: 13px; font-weight: 600; color: var(--cor-perigo); }
+.p-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Folha do celular (Perfil / Ajustes): card branco preso embaixo. */
+.p-folha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(22 22 26 / 40%);
+  animation: p-folha-fundo var(--duracao) var(--curva) both;
+}
+.p-folha {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-top: 1px solid #e4dfd7;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: normal;
+  animation: p-folha-sobe var(--duracao-max) var(--curva) both;
+}
+.p-folha-quem { display: flex; align-items: center; gap: 12px; }
+.p-folha-quem-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p-folha-lista { display: flex; flex-direction: column; gap: 4px; }
+.p-folha-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5c5a57;
+  text-decoration: none;
+}
+.p-folha-item[aria-current='page'] { background: #f6f3ee; color: #16161a; }
+.p-folha-item:hover { color: #16161a; }
+.p-folha-item:focus-visible { outline: 2px solid #16161a; outline-offset: 2px; }
+.p-folha-acoes { display: flex; flex-direction: column; gap: 8px; }
+@keyframes p-folha-fundo { from { opacity: 0; } }
+@keyframes p-folha-sobe { from { transform: translateY(16px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-folha-fundo, .p-folha { animation: none; }
+  .p-avisos { transition: none; }
+}

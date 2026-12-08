@@ -3,8 +3,6 @@
  * coluna estreita, saudação, fila horizontal de rostos, abas sublinhadas, cartões com seta,
  * barra de progresso do ciclo e botões de divisão (A, B, C). Identidade "Família Pulso".
  */
-.app-celular { max-width: 520px; margin-inline: auto; }
-.app-celular .topo { border-radius: 0 0 var(--raio-card) var(--raio-card); }
 .inicio-app { display: flex; flex-direction: column; gap: 22px; }
 
 .saudacao p { margin: 0 0 2px; font-size: 0.875rem; }
@@ -112,13 +110,6 @@
 .ciclo.sucesso .ciclo-barra span { background: var(--anilha-verde); }
 .ciclo-texto { color: var(--cor-texto-suave); white-space: nowrap; }
 
-/* Aluno: destaque do ciclo. */
-.destaque-ciclo { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; padding: 18px; border-radius: var(--raio-card); }
-.destaque-ciclo .anel-centro { font-family: var(--fonte-titulo); font-size: 1.75rem; font-weight: 800; }
-.destaque-ciclo-texto { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.destaque-ciclo-texto strong { font-size: 1.25rem; font-family: var(--fonte-titulo); font-weight: 800; }
-.destaque-ciclo-texto .texto-suave { font-size: 0.8125rem; }
-
 /* Divisões A, B, C. */
 .divisoes { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 18px; margin: -4px -4px -12px; scrollbar-width: none; }
 .divisao-botao {
@@ -160,10 +151,6 @@
 }
 .exercicio-corpo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .exercicio-obs { font-size: 0.8125rem; color: var(--cor-texto-suave); font-style: italic; }
-
-.avisos-aluno { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.avisos-aluno li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--raio-card); font-size: 0.9375rem; }
-.avisos-aluno time { white-space: nowrap; font-size: 0.8125rem; }
 
 .observacoes { margin: 0; padding: 12px 14px; border-radius: var(--raio-input); background: var(--cor-superficie-2); border: 1px solid var(--cor-borda); }
 

@@ -13,45 +13,15 @@
 @keyframes surgir { from { opacity: 0; transform: scale(0.6); } }
 
 /* Transições de tela: fade curto com leve subida, igual para frente, trás e lado. --------- */
-.conteudo { view-transition-name: conteudo; }
+.p-app-conteudo { view-transition-name: conteudo; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: var(--duracao); animation-timing-function: var(--curva); }
 ::view-transition-old(conteudo) { animation: var(--duracao) var(--curva) both sair-tela; }
 ::view-transition-new(conteudo) { animation: var(--duracao-max) var(--curva) both entrar; }
 @keyframes sair-tela { to { opacity: 0; } }
 
-/* Destaque do menu (fundo do item ativo). */
-.menu a { position: relative; }
-.menu-rotulo { position: relative; }
-.menu-indicador {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--accent);
-}
-
 /* Linhas de aluno: hover só troca o fundo (sem transição). ---------------------------- */
 .linha-aluno { position: relative; }
-
-/* Grupo mais grave do painel: borda vermelha, sem tremida nem brilho. */
-#contestadas .linhas-alunos { border-color: color-mix(in srgb, var(--anilha-vermelha) 45%, var(--cor-borda)); }
-
-/* Avisos: o filete lateral aparece no hover; ao marcar como lidos, a lista some num fade. */
-.linha-aviso { position: relative; }
-.linha-aviso::before {
-  content: '';
-  position: absolute;
-  left: -2px;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: var(--grafite);
-  transform: scaleY(0);
-  transition: transform var(--duracao) var(--curva);
-}
-a.linha-aviso:hover::before { transform: scaleY(1); }
-.avisos .linhas-avisos { transition: opacity var(--duracao) var(--curva); }
-.avisos.saindo .linhas-avisos { opacity: 0; }
 
 /* Botões: afundam de leve ao clicar. */
 .botao { transition: transform var(--duracao) var(--curva); }

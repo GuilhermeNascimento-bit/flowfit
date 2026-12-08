@@ -314,7 +314,8 @@
 .p-bloco-em-breve { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .p-bloco-em-breve-conteudo { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; pointer-events: none; }
 .p-bloco-em-breve-conteudo > * { flex: 1 1 auto; }
-.p-bloco-em-breve-selo { position: absolute; top: 12px; right: 12px; }
+/* Selo na borda de cima: nunca cobre o conteúdo do bloco (ex.: botão "Ler QR"). */
+.p-bloco-em-breve-selo { position: absolute; top: -9px; right: 16px; }
 
 /* Fundo grafite: contorno de foco branco (o grafite sumiria). Fica no fim para vencer as regras acima. */
 .p-escuro :focus-visible,

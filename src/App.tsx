@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link, RouterProvider } from 'react-router'
 import Layout from './components/Layout'
+import { EmBreveProvider } from './components/pulso'
 import LoginPage from './features/auth/LoginPage'
 import RotaProtegida from './features/auth/RotaProtegida'
 import { SessaoProvider } from './features/auth/SessaoProvider'
@@ -14,6 +15,7 @@ import CatracaPage from './features/gerente/CatracaPage'
 import EquipePage from './features/gerente/EquipePage'
 import PainelPage from './features/gerente/PainelPage'
 import RegrasPage from './features/gerente/RegrasPage'
+import InicioPage from './features/inicio/InicioPage'
 
 function NaoEncontrada() {
   return (
@@ -37,6 +39,7 @@ const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
+          { path: 'inicio', element: <InicioPage /> },
           { path: 'painel', element: <PainelPage /> },
           { path: 'equipe', element: <EquipePage /> },
           { path: 'catraca', element: <CatracaPage /> },
@@ -57,7 +60,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <SessaoProvider>
-      <RouterProvider router={router} />
+      <EmBreveProvider>
+        <RouterProvider router={router} />
+      </EmBreveProvider>
     </SessaoProvider>
   )
 }

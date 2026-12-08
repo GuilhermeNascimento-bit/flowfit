@@ -17,7 +17,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 .texto-suave { color: var(--cor-texto-suave); }
 
 /* Na lateral grafite o contorno grafite some: usa branco. */
-.com-lateral .topo :focus-visible { outline-color: var(--branco); }
 
 /* Pula o menu direto para o conteúdo (teclado e leitor de tela). Só aparece com foco. */
 .pular {
@@ -33,7 +32,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 }
 .pular:focus { top: var(--espaco-2); }
 /* O <main> recebe foco pelo link acima; não precisa de contorno próprio. */
-.conteudo:focus { outline: none; }
 .numero { font-family: var(--fonte-titulo); font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* Estrutura --------------------------------------------------------------- */
@@ -44,112 +42,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
   display: grid;
   place-items: center;
   padding: var(--espaco-3);
-}
-
-.app { min-height: 100dvh; }
-
-.topo {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2) var(--espaco-3);
-  padding: 10px var(--espaco-3);
-  background: var(--cor-superficie);
-  border-bottom: 1px solid var(--cor-borda);
-}
-.topo-marca { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.topo-academia { color: var(--cor-texto-suave); font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topo-usuario { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-2); }
-.topo-acoes { display: flex; align-items: center; gap: 2px; }
-.quem { display: flex; flex-direction: column; line-height: 1.2; text-align: right; }
-.quem-nome { font-size: 0.875rem; font-weight: 600; }
-.quem-perfil { font-size: 0.75rem; color: var(--cor-texto-suave); }
-.topo-menu { display: none; }
-.menu { display: none; }
-
-@media (max-width: 559px) {
-  .quem { display: none; }
-}
-@media (max-width: 400px) {
-  .topo-academia { display: none; }
-}
-
-/* Gerente no celular: menu recolhível. */
-@media (max-width: 959px) {
-  .com-lateral .topo-menu { display: inline-flex; align-items: center; margin-left: auto; }
-  .com-lateral .topo-usuario { display: none; }
-  .com-lateral .topo-usuario.aberto {
-    display: flex;
-    flex-basis: 100%;
-    justify-content: space-between;
-    margin: 0;
-    padding-top: var(--espaco-2);
-    border-top: 1px solid var(--cor-borda);
-  }
-  .com-lateral .topo-usuario.aberto .quem { display: flex; text-align: left; }
-  .menu.aberto { display: flex; flex-direction: column; flex-basis: 100%; gap: 2px; }
-  .menu a {
-    padding: 10px var(--espaco-3);
-    border-radius: var(--raio-botao);
-    color: var(--cor-texto);
-    text-decoration: none;
-  }
-  .menu a.active { font-weight: 600; color: var(--on-accent); }
-}
-
-/* Gerente no desktop: barra lateral grafite. */
-@media (min-width: 960px) {
-  .com-lateral { display: grid; grid-template-columns: 236px minmax(0, 1fr); }
-  .com-lateral .topo {
-    --anilha-trilho: color-mix(in srgb, var(--branco) 16%, transparent);
-    height: 100dvh;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 0;
-    padding: var(--espaco-4) var(--espaco-3) var(--espaco-3);
-    background: var(--cor-lateral);
-    color: var(--cor-lateral-texto);
-    border-bottom: none;
-  }
-  .com-lateral .topo-marca { flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 10px; }
-  /* Sobre o grafite, "flow" fica branco para continuar legível. */
-  .com-lateral .p-logo-flow { color: var(--cor-lateral-ativo); }
-  .com-lateral .topo-academia { color: var(--cor-lateral-texto); }
-  .com-lateral .menu { display: flex; flex-direction: column; gap: 2px; margin-top: var(--espaco-5); flex: 1; }
-  .com-lateral .menu a {
-    padding: 9px 10px;
-    border-radius: var(--raio-botao);
-    color: var(--cor-lateral-texto);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .com-lateral .menu a:hover { color: var(--cor-lateral-ativo); background: color-mix(in srgb, var(--branco) 6%, transparent); }
-  .com-lateral .menu a.active { color: var(--on-accent); font-weight: 600; }
-  .com-lateral .topo-usuario {
-    margin: 0;
-    justify-content: space-between;
-    padding: var(--espaco-3) 10px 0;
-    border-top: 1px solid color-mix(in srgb, var(--branco) 10%, transparent);
-  }
-  .com-lateral .quem { display: flex; text-align: left; }
-  .com-lateral .quem-nome { color: var(--cor-lateral-ativo); }
-  .com-lateral .quem-perfil { color: var(--cor-lateral-texto); }
-  .com-lateral .topo .botao.fantasma { color: var(--cor-lateral-texto); }
-  .com-lateral .topo .botao.fantasma:hover { color: var(--cor-lateral-ativo); background: color-mix(in srgb, var(--branco) 6%, transparent); }
-}
-
-.conteudo {
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--espaco-4) var(--espaco-3) var(--espaco-5);
-}
-@media (min-width: 960px) {
-  .conteudo { padding: var(--espaco-5) var(--espaco-5) 64px; }
 }
 
 /* Cartão ------------------------------------------------------------------ */
@@ -445,40 +337,13 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 .linha-aluno-lado { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 0.875rem; text-align: right; }
 .anel-centro { font-size: 0.8125rem; }
 
-/* Avisos: bloco discreto, cada aviso é uma linha clicável ---------------------- */
-.avisos { display: flex; flex-direction: column; gap: 6px; }
-.avisos h2 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-.contador {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: var(--cor-primaria);
-  color: var(--cor-primaria-texto);
-  font-size: 0.8125rem;
-}
-.linhas-avisos { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--cor-borda); }
-.linha-aviso {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--espaco-3);
-  padding: 7px 0 7px 12px;
-  color: inherit;
-  text-decoration: none;
-}
-a.linha-aviso:hover span { text-decoration: underline; text-underline-offset: 2px; }
-.linha-aviso time { flex-shrink: 0; font-size: 0.8125rem; color: var(--cor-texto-suave); }
-
 /* Alunos --------------------------------------------------------------------- */
 .busca { background: var(--cor-superficie); }
 .etiquetas { display: flex; flex-wrap: wrap; gap: var(--espaco-1); }
 .texto-alerta { color: var(--cor-alerta); }
 .sucesso-texto { margin: 0; color: var(--cor-sucesso); }
 
-.avisos-topo, .secao-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
+.secao-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
 
 .voltar { text-decoration: none; font-size: 0.875rem; }
 .ficha-topo p { margin: var(--espaco-1) 0 0; }
@@ -520,38 +385,6 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 .link-gerado { font-size: 0.875rem; background: var(--cor-superficie-2); }
 .pedido .botao { margin-top: var(--espaco-2); }
 
-/* Painel do gerente: fila de pendências + coluna com avisos e equipe -------- */
-.painel { display: grid; gap: var(--espaco-4) var(--espaco-5); align-items: start; }
-.painel-topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espaco-3); flex-wrap: wrap; }
-.painel-topo p::first-letter { text-transform: uppercase; }
-.fila { display: flex; flex-direction: column; gap: var(--espaco-4); min-width: 0; }
-.fila-grupo { display: flex; flex-direction: column; gap: 8px; }
-.fila-grupo h2 { font-size: 1rem; display: flex; align-items: baseline; gap: 8px; }
-.painel-lado { display: flex; flex-direction: column; gap: var(--espaco-5); min-width: 0; }
-@media (min-width: 1180px) {
-  .painel { grid-template-columns: minmax(0, 1fr) 300px; }
-  .painel-topo { grid-column: 1 / -1; }
-}
-
-.equipe-resumo { display: flex; flex-direction: column; gap: 10px; }
-.equipe-resumo h2 { font-size: 1rem; }
-.link-discreto { font-size: 0.875rem; color: var(--cor-texto-suave); }
-.link-discreto:hover { color: var(--cor-texto); }
-.linhas-carga { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.linhas-carga li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px 2ch;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 0.9375rem;
-}
-.carga-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.carga-barra { height: 6px; border-radius: 3px; background: var(--anilha-trilho); overflow: hidden; }
-.carga-barra span { display: block; height: 100%; background: var(--cor-texto-suave); border-radius: 3px; }
-.carga-numero { text-align: right; }
-.carga-problemas { grid-column: 1 / -1; font-size: 0.8125rem; font-weight: 500; }
-.carga-total { font-size: 0.875rem; padding-top: 10px; border-top: 1px solid var(--cor-borda); }
-
 /* Gerente -------------------------------------------------------------------- */
 .texto-perigo { color: var(--cor-perigo); }
 
@@ -566,7 +399,6 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 .resumo-importacao dt { font-size: 0.875rem; color: var(--cor-texto-suave); }
 .resumo-importacao dd { margin: 0; font-family: var(--fonte-titulo); font-size: 1.75rem; font-weight: 800; }
 code { font-size: 0.875em; background: var(--cor-superficie-2); padding: 0 4px; border-radius: 4px; }
-.rodape-aluno { text-align: center; margin-top: var(--espaco-3); }
 
 /* ==========================================================================================
  * Controles próprios: nada de select, checkbox, radio, number ou file do navegador.

@@ -13,6 +13,7 @@ describe('rotas por perfil', () => {
     expect(podeAcessar('recepcao', '/alunos')).toBe(false)
     expect(podeAcessar('personal', '/painel')).toBe(false)
     expect(podeAcessar('personal', '/alunos/123')).toBe(true)
+    expect(podeAcessar('gerente', '/inicio')).toBe(false)
   })
 
   it('não confunde prefixo parecido', () => {

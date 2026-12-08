@@ -15,6 +15,7 @@ import './styles/efeitos.css'
 import './styles/app.css'
 // Componentes base da referência (prefixo p-): carrega por último.
 import './styles/pulso.css'
+import './styles/telas.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

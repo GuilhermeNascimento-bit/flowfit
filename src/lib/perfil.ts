@@ -11,8 +11,8 @@ export const NOME_PERFIL: Record<Perfil, string> = {
 /** Página inicial de cada perfil depois do login. */
 export const ROTA_INICIAL: Record<Perfil, string> = {
   gerente: '/painel',
-  personal: '/alunos',
-  recepcao: '/cadastro',
+  personal: '/inicio',
+  recepcao: '/inicio',
 }
 
 export interface ItemMenu {
@@ -33,8 +33,12 @@ export const MENU: Record<Perfil, ItemMenu[]> = {
     { rota: '/auditoria', rotulo: 'Auditoria' },
     { rota: '/regras', rotulo: 'Regras' },
   ],
-  personal: [{ rota: '/alunos', rotulo: 'Meus alunos' }],
+  personal: [
+    { rota: '/inicio', rotulo: 'Início' },
+    { rota: '/alunos', rotulo: 'Meus alunos' },
+  ],
   recepcao: [
+    { rota: '/inicio', rotulo: 'Início' },
     { rota: '/cadastro', rotulo: 'Cadastrar aluno' },
     { rota: '/biometria', rotulo: 'Biometria' },
   ],

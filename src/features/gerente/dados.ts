@@ -26,8 +26,15 @@ export async function carregarEquipe(): Promise<MembroEquipe[]> {
 export async function carregarPainel() {
   const { error } = await supabase.rpc('gerar_avisos')
   if (error) throw error
-  const [{ alunos, avisoDias }, equipe] = await Promise.all([carregarAlunos(), carregarEquipe()])
-  return { alunos: comStatus(alunos, avisoDias), avisoDias, equipe }
+  const [{ alunos, avisoDias }, equipe, acessos] = await Promise.all([carregarAlunos(), carregarEquipe(), carregarUltimosAcessos()])
+  return { alunos: comStatus(alunos, avisoDias), avisoDias, equipe, acessos }
+}
+
+/** Último acesso na catraca de cada aluno ativo (sem acesso: null; conta do cadastro). */
+export async function carregarUltimosAcessos() {
+  const { data, error } = await supabase.rpc('ultimos_acessos')
+  if (error) throw error
+  return data.map((l) => ({ aluno_id: l.aluno_id, criado_em: l.criado_em, ultimo_acesso: l.ultimo_acesso as string | null }))
 }
 
 /** Equipe com a carga de cada um. Só leitura: não gera avisos (isso é do painel). */

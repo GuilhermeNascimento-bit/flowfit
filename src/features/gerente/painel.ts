@@ -1,6 +1,7 @@
 // Cálculos do painel do gerente a partir da lista de alunos (funções puras, testáveis).
 import type { AlunoLista } from '../alunos/dados'
-import { statusTreino, type StatusTreino } from '../alunos/status'
+import { prioridade, statusTreino, type StatusTreino } from '../alunos/status'
+import { pendenciaPrincipal, type LinhaPendencia } from '../inicio/textos'
 import { TERMOS } from '../recepcao/termos'
 
 export interface AlunoComStatus extends AlunoLista {
@@ -83,6 +84,44 @@ export function validarRegras(r: RegrasAcademia): ErrosRegras {
 }
 
 // Telas da referência visual ---------------------------------------------------
+
+export interface LinhaPainel {
+  aluno: AlunoComStatus
+  linha: LinhaPendencia
+}
+
+/**
+ * Pendência da linha do gerente. Sem personal vem antes de tudo.
+ * Justificado não entra: o gerente já foi informado pela justificativa (mesma regra de calcularPendencias).
+ */
+export function pendenciaGerente(a: AlunoComStatus, agora: Date = new Date()): LinhaPendencia | null {
+  if (!a.personalId) return { detalhe: 'Precisa de um personal', badge: 'Sem personal', tom: 'urgente' }
+  if (a.statusTreino === 'justificado' && a.anamnese === 'concluida' && a.pedidosAbertos === 0) return null
+  const p = pendenciaPrincipal(a.statusTreino === 'justificado' ? { ...a, statusTreino: 'em_dia' } : a, agora)
+  return p && { ...p, detalhe: a.personalNome ? `${p.detalhe} · ${a.personalNome}` : p.detalhe }
+}
+
+/** Números e lista da visão geral do gerente (gerente.html). */
+export function resumoPainel(
+  alunos: AlunoComStatus[],
+  acessos: { ultimo_acesso: string | null; criado_em: string }[],
+  agora: Date = new Date(),
+) {
+  const pendencias: LinhaPainel[] = alunos
+    .map((a) => ({ aluno: a, linha: pendenciaGerente(a, agora), peso: a.personalId ? prioridade(a.statusTreino, a.anamnese) : -1 }))
+    .filter((p): p is LinhaPainel & { peso: number } => p.linha !== null)
+    .sort((a, b) => a.peso - b.peso || a.aluno.nome.localeCompare(b.aluno.nome))
+  return {
+    /** Treino vencido sem justificativa aceita: vencido + contestado pela catraca. */
+    vencidos: alunos.filter((a) => a.statusTreino === 'vencido' || a.statusTreino === 'contestado').length,
+    contestadas: alunos.filter((a) => a.statusTreino === 'contestado').length,
+    semPersonal: alunos.filter((a) => !a.personalId).length,
+    anamnesesPendentes: alunos.filter((a) => a.anamnese !== 'concluida').length,
+    anamnesesAtrasadas: alunos.filter((a) => a.anamnese === 'atrasada').length,
+    sumidos: sumidos(acessos, 15, agora).length,
+    pendencias: pendencias.map(({ aluno, linha }) => ({ aluno, linha })),
+  }
+}
 
 /** Treino "em dia" = treino ativo que ainda não venceu (em dia ou vencendo). */
 const EM_DIA: ReadonlySet<string> = new Set(['em_dia', 'vencendo'])

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AlunoLista } from '../alunos/dados'
-import { calcularPendencias, cargaPorPersonal, comStatus, diasSemVir, emDiaPorPersonal, sumidos, validarRegras } from './painel'
+import { calcularPendencias, cargaPorPersonal, comStatus, diasSemVir, emDiaPorPersonal, resumoPainel, sumidos, validarRegras } from './painel'
 
 const agora = new Date('2026-12-07T12:00:00Z')
 const em = (dias: number) => new Date(agora.getTime() + dias * 86_400_000).toISOString()
@@ -85,5 +85,31 @@ describe('diasSemVir / sumidos', () => {
       { id: 'c', ultimo_acesso: null, criado_em: em(-20) },
     ]
     expect(sumidos(linhas, 15, agora).map((l) => l.id)).toEqual(['a', 'c'])
+  })
+})
+
+describe('resumoPainel', () => {
+  it('KPIs da visão geral', () => {
+    const r = resumoPainel(alunos, [
+      { ultimo_acesso: em(-20), criado_em: em(-90) },
+      { ultimo_acesso: em(-2), criado_em: em(-90) },
+      { ultimo_acesso: null, criado_em: em(-40) },
+    ], agora)
+    // vencido + contestado; justificado fica de fora
+    expect(r.vencidos).toBe(2)
+    expect(r.contestadas).toBe(1)
+    expect(r.semPersonal).toBe(1)
+    expect(r.anamnesesPendentes).toBe(1)
+    expect(r.anamnesesAtrasadas).toBe(1)
+    expect(r.sumidos).toBe(2)
+  })
+
+  it('lista: sem personal primeiro; justificado em dia não aparece; personal no detalhe', () => {
+    const r = resumoPainel(alunos, [], agora)
+    expect(r.pendencias[0]?.linha.badge).toBe('Sem personal')
+    expect(r.pendencias.map((p) => p.aluno.id)).not.toContain(alunos[2]?.id) // justificado
+    expect(r.pendencias.map((p) => p.aluno.id)).not.toContain(alunos[0]?.id) // em dia
+    const vencido = r.pendencias.find((p) => p.aluno.id === alunos[1]?.id)
+    expect(vencido?.linha.detalhe).toBe('Treino vencido há 2 dias · P1')
   })
 })
