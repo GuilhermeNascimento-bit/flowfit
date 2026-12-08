@@ -4,6 +4,7 @@ import Anel from '../../components/Anel'
 import BarraCiclo from '../../components/BarraCiclo'
 import Carregando from '../../components/Carregando'
 import Etiqueta from '../../components/Etiqueta'
+import EstadoVazio from '../../components/EstadoVazio'
 import { descreverVencimento, formatarDiaExtenso } from '../../lib/datas'
 import { abrirAluno, ordem } from '../../lib/efeitos'
 import { Contagem } from '../../lib/useContagem'
@@ -54,7 +55,9 @@ function ListaGerente() {
           <input className="busca" type="search" placeholder="Buscar por nome ou código" aria-label="Buscar aluno"
             value={busca} onChange={(e) => setBusca(e.target.value)} />
           {ordenados.length === 0 ? (
-            <p className="vazio">{busca ? `Ninguém com “${busca.trim()}”.` : 'Nenhum aluno ativo.'}</p>
+            busca
+              ? <EstadoVazio titulo={`Ninguém com “${busca.trim()}”`} texto="Confira o nome ou o código do aluno." />
+              : <EstadoVazio titulo="Nenhum aluno ativo" texto="Os alunos cadastrados pela recepção aparecem aqui." />
           ) : (
             <ul className="linhas-alunos">
               {ordenados.map((a, i) => (
@@ -150,7 +153,10 @@ function InicioPersonal() {
           <input className="busca" type="search" placeholder="Buscar por nome ou código" aria-label="Buscar aluno"
             value={busca} onChange={(e) => setBusca(e.target.value)} />
           {visiveis.length === 0 ? (
-            <p className="vazio">{busca ? `Ninguém com “${busca.trim()}”.` : filtro === 'pendentes' ? 'Nenhuma pendência. Tudo em dia.' : 'Nenhum aluno aqui.'}</p>
+            busca ? <EstadoVazio titulo={`Ninguém com “${busca.trim()}”`} texto="Confira o nome ou o código do aluno." />
+              : filtro === 'pendentes' && contagem.todos > 0
+                ? <EstadoVazio comemoracao titulo="Tudo em dia" texto="Nenhuma pendência nos seus alunos." />
+                : <EstadoVazio titulo="Nenhum aluno aqui" texto={filtro === 'em-dia' ? 'Quem resolver as pendências aparece nesta aba.' : 'Quando um aluno for atribuído a você, ele aparece aqui.'} />
           ) : (
             <ul className="cartoes-alunos">
               {visiveis.map((a, i) => (

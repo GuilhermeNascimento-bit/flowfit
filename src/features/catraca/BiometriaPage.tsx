@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import Carregando from '../../components/Carregando'
+import Marcar from '../../components/Marcar'
 import { formatarData } from '../../lib/datas'
 import { celebrarEm, ordem } from '../../lib/efeitos'
 import { mensagemDeErro } from '../../lib/erros'
@@ -162,10 +163,9 @@ function PainelRosto({ aluno, aoMudar }: { aluno: AlunoBio; aoMudar(): void }) {
         <div className="pilha">
           <h3>Consentimento para biometria</h3>
           <p className="termo">{TERMO_BIOMETRIA.texto}</p>
-          <label className="opcao">
-            <input type="checkbox" checked={aceitou} onChange={(e) => setAceitou(e.target.checked)} />
-            <span>O aluno leu e autorizou o uso do rosto ({TERMO_BIOMETRIA.versao})</span>
-          </label>
+          <Marcar marcado={aceitou} aoMudar={setAceitou}>
+            O aluno leu e autorizou o uso do rosto ({TERMO_BIOMETRIA.versao})
+          </Marcar>
         </div>
       ) : (
         <>

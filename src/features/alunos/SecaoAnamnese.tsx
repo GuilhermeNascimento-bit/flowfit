@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import Etiqueta from '../../components/Etiqueta'
+import Segmentado, { type OpcaoSegmentada } from '../../components/Segmentado'
 import { formatarData, formatarDataHora } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
@@ -13,6 +14,15 @@ interface Props {
   podeEditar: boolean
   aoSalvar(): void
 }
+
+// Mesmos valores do antigo select nativo: '' (não informado), 'sim', 'não'.
+type SimNao = '' | 'sim' | 'não'
+const SIM_NAO: OpcaoSegmentada<SimNao>[] = [
+  { valor: 'sim', rotulo: 'Sim' },
+  { valor: 'não', rotulo: 'Não' },
+  { valor: '', rotulo: 'Não informado' },
+]
+const lerSimNao = (v: string | undefined): SimNao => (v === 'sim' || v === 'não' ? v : '')
 
 interface AnamneseLida {
   pre: unknown
@@ -111,17 +121,15 @@ export default function SecaoAnamnese({ alunoId, status, prazoEm, podeEditar, ao
             <form onSubmit={enviar} className="pilha">
               <h3>Anamnese completa</h3>
               <div className="grade-campos">
-                {CAMPOS_ANAMNESE.map((c) => (
+                {CAMPOS_ANAMNESE.map((c) => c.tipo === 'sim_nao' ? (
+                  <Segmentado key={c.chave} rotulo={c.rotulo} opcoes={SIM_NAO}
+                    valor={lerSimNao(form[c.chave])}
+                    aoMudar={(v) => setForm((f) => ({ ...f, [c.chave]: v }))} />
+                ) : (
                   <label key={c.chave} className={`campo ${c.tipo === 'texto_longo' ? 'campo-largo' : ''}`}>
                     <span>{c.rotulo}</span>
                     {c.tipo === 'texto_longo' ? (
                       <textarea value={form[c.chave] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [c.chave]: e.target.value }))} />
-                    ) : c.tipo === 'sim_nao' ? (
-                      <select value={form[c.chave] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [c.chave]: e.target.value }))}>
-                        <option value="">Não informado</option>
-                        <option value="sim">Sim</option>
-                        <option value="não">Não</option>
-                      </select>
                     ) : (
                       <input value={form[c.chave] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [c.chave]: e.target.value }))} />
                     )}

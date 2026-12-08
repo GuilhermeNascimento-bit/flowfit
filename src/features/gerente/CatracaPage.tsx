@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import { adaptadorCsv } from '../../adapters/catraca/csv'
 import type { LeituraCatraca } from '../../adapters/catraca/tipos'
+import SoltarArquivo from '../../components/SoltarArquivo'
 import { mensagemDeErro } from '../../lib/erros'
 import { importarAcessos, type ResumoImportacao } from './dados'
 
@@ -13,14 +14,11 @@ export default function CatracaPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [importando, setImportando] = useState(false)
 
-  async function escolher(e: ChangeEvent<HTMLInputElement>) {
+  // O SoltarArquivo já limpa o input (escolher o mesmo arquivo de novo funciona) e só chama com arquivo.
+  async function escolher(f: File) {
     setErro(null)
     setResumo(null)
     setLeitura(null)
-    const f = e.target.files?.[0]
-    // Limpa o input: sem isso, escolher o mesmo arquivo de novo não dispara o evento.
-    e.target.value = ''
-    if (!f) return
     setArquivo(f.name)
     try {
       const r = adaptadorCsv.ler(await f.text())
@@ -54,10 +52,8 @@ export default function CatracaPage() {
       </p>
 
       <div className="cartao pilha">
-        <label className="campo">
-          <span>Arquivo CSV</span>
-          <input type="file" accept=".csv,text/csv" onChange={(e) => void escolher(e)} />
-        </label>
+        <SoltarArquivo rotulo="Arquivo CSV" extensoes={['.csv']} aceita=".csv,text/csv"
+          nomeArquivo={arquivo} desabilitado={importando} aoEscolher={(f) => void escolher(f)} />
         <p className="texto-suave lista-detalhe">
           Colunas: <code>codigo_aluno</code> (o código do EVO/Pacto) e <code>data_hora</code> (ex.: 01/12/2026 08:30).
           Separador vírgula ou ponto e vírgula.

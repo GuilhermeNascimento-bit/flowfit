@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
 import { linkWhatsApp } from './link'
@@ -14,6 +14,19 @@ export default function SecaoLink({ alunoId, alunoNome, telefone }: Props) {
   const [erro, setErro] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [confirmarRevogar, setConfirmarRevogar] = useState(false)
+  const confirmarRef = useRef<HTMLButtonElement>(null)
+  const revogarRef = useRef<HTMLButtonElement>(null)
+
+  // O botão clicado some ao pedir confirmação: o foco vai para o "Confirmar" (teclado não se perde).
+  useEffect(() => {
+    if (confirmarRevogar) confirmarRef.current?.focus()
+  }, [confirmarRevogar])
+
+  function cancelarRevogar() {
+    setConfirmarRevogar(false)
+    requestAnimationFrame(() => revogarRef.current?.focus())
+  }
 
   async function gerar() {
     setErro(null)
@@ -30,14 +43,15 @@ export default function SecaoLink({ alunoId, alunoNome, telefone }: Props) {
     }
   }
 
+  // Confirmação em duas etapas na própria tela (mesmo padrão de "Apagar rosto" na biometria).
   async function revogar() {
-    if (!window.confirm('Revogar o link? O aluno deixa de ver o treino até receber um link novo.')) return
     setErro(null)
     setOcupado(true)
     try {
       const { error } = await supabase.rpc('revogar_token_aluno', { p_aluno_id: alunoId })
       if (error) throw error
       setUrl(null)
+      setConfirmarRevogar(false)
       setAviso('Link revogado.')
     } catch (e) {
       setErro(mensagemDeErro(e))
@@ -81,12 +95,24 @@ export default function SecaoLink({ alunoId, alunoNome, telefone }: Props) {
       {erro && <p className="erro" role="alert">{erro}</p>}
       {aviso && <p className="sucesso-texto" role="status">{aviso}</p>}
 
-      <div className="acoes">
-        <button className="botao secundario" onClick={() => void gerar()} disabled={ocupado}>
-          {url ? 'Gerar outro link' : 'Gerar link'}
-        </button>
-        <button className="botao fantasma" onClick={() => void revogar()} disabled={ocupado}>Revogar link</button>
-      </div>
+      {confirmarRevogar ? (
+        <div className="pilha confirmacao" role="group" aria-labelledby="pergunta-revogar">
+          <p id="pergunta-revogar" className="aviso-sensivel">Revogar o link? O aluno deixa de ver o treino até receber um link novo.</p>
+          <div className="acoes">
+            <button type="button" className="botao perigo" disabled={ocupado} onClick={() => void revogar()} ref={confirmarRef}>
+              {ocupado ? 'Revogando…' : 'Confirmar: revogar link'}
+            </button>
+            <button type="button" className="botao fantasma" disabled={ocupado} onClick={cancelarRevogar}>Cancelar</button>
+          </div>
+        </div>
+      ) : (
+        <div className="acoes">
+          <button className="botao secundario" onClick={() => void gerar()} disabled={ocupado}>
+            {url ? 'Gerar outro link' : 'Gerar link'}
+          </button>
+          <button className="botao fantasma" ref={revogarRef} onClick={() => setConfirmarRevogar(true)} disabled={ocupado}>Revogar link</button>
+        </div>
+      )}
     </section>
   )
 }

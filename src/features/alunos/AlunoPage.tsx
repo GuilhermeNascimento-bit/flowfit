@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import Anel from '../../components/Anel'
 import type { Tom } from '../../components/Etiqueta'
 import Carregando from '../../components/Carregando'
+import EstadoErro from '../../components/EstadoErro'
 import { marcarNavegacao } from '../../lib/efeitos'
 import { useUsuario } from '../auth/sessao'
 import { descreverVencimento, formatarData } from '../../lib/datas'
@@ -21,7 +22,7 @@ export default function AlunoPage() {
   const usuario = useUsuario()
   const ficha = useCarregar(() => carregarFicha(id), id)
 
-  if (ficha.erro) return <p className="erro" role="alert">{ficha.erro}</p>
+  if (ficha.erro) return <EstadoErro titulo="Não deu para abrir a ficha" mensagem={ficha.erro} aoTentar={ficha.recarregar} />
   if (!ficha.dados) {
     if (ficha.carregando) return <Carregando texto="Carregando ficha…" />
     return (

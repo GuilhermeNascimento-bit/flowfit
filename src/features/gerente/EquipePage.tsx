@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
+import Carregando from '../../components/Carregando'
 import Etiqueta from '../../components/Etiqueta'
+import EstadoErro from '../../components/EstadoErro'
 import { mensagemDeErro } from '../../lib/erros'
 import { NOME_PERFIL } from '../../lib/perfil'
 import { useCarregar } from '../../lib/useCarregar'
@@ -22,8 +24,8 @@ export default function EquipePage() {
 
   const carga = useMemo(() => (dados.dados ? cargaPorPersonal(dados.dados.alunos) : new Map()), [dados.dados])
 
-  if (dados.erro) return <p className="erro" role="alert">{dados.erro}</p>
-  if (!dados.dados) return <p className="texto-suave" aria-busy="true">Carregando equipe…</p>
+  if (dados.erro) return <EstadoErro titulo="Não deu para carregar a equipe" mensagem={dados.erro} aoTentar={dados.recarregar} />
+  if (!dados.dados) return <Carregando texto="Carregando equipe…" />
 
   const personais = dados.dados.equipe.filter((u) => u.perfil === 'personal')
   const outros = dados.dados.equipe.filter((u) => u.perfil !== 'personal')

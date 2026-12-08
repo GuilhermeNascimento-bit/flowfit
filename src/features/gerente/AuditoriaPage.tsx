@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import Carregando from '../../components/Carregando'
+import Escolha from '../../components/Escolha'
+import EstadoVazio from '../../components/EstadoVazio'
 import { formatarDataHora } from '../../lib/datas'
 import { useCarregar } from '../../lib/useCarregar'
 import { carregarEquipe, listarAuditoria } from './dados'
@@ -12,6 +15,9 @@ const ENTIDADES: Record<string, string> = {
   acesso: 'Catraca',
   biometria: 'Biometria',
 }
+
+// "Tudo" ('') é a primeira opção, como no antigo select nativo.
+const OPCOES_FILTRO = [{ valor: '', rotulo: 'Tudo' }, ...Object.entries(ENTIDADES).map(([valor, rotulo]) => ({ valor, rotulo }))]
 
 const ACOES: Record<string, string> = {
   ler: 'leu',
@@ -76,16 +82,13 @@ export default function AuditoriaPage() {
         Os registros não guardam dados de saúde, só quais campos foram mexidos.
       </p>
 
-      <label className="campo filtro">
-        <span>Filtrar por</span>
-        <select value={entidade} onChange={(e) => setEntidade(e.target.value)}>
-          <option value="">Tudo</option>
-          {Object.entries(ENTIDADES).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-        </select>
-      </label>
+      <Escolha className="filtro" rotulo="Filtrar por" valor={entidade} aoMudar={setEntidade} opcoes={OPCOES_FILTRO} />
 
       {registros.erro && <p className="erro" role="alert">{registros.erro}</p>}
-      {registros.dados && registros.dados.length === 0 && <div className="cartao texto-suave">Nenhum registro.</div>}
+      {registros.dados && registros.dados.length === 0 && (
+        <EstadoVazio titulo="Nenhum registro"
+          texto={entidade ? `Nada registrado em “${ENTIDADES[entidade] ?? entidade}” ainda.` : 'Ainda não há ações registradas nesta academia.'} />
+      )}
       {registros.dados && registros.dados.length > 0 && (
         <ul className="cartao lista auditoria">
           {registros.dados.map((r) => (
@@ -103,7 +106,7 @@ export default function AuditoriaPage() {
           ))}
         </ul>
       )}
-      {registros.carregando && <p className="texto-suave" aria-busy="true">Carregando…</p>}
+      {registros.carregando && <Carregando texto="Carregando registros…" />}
     </div>
   )
 }

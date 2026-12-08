@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import BarraCiclo from '../../components/BarraCiclo'
+import Escolha from '../../components/Escolha'
 import Etiqueta from '../../components/Etiqueta'
 import { descreverVencimento, formatarData } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
@@ -21,6 +22,8 @@ interface Props {
 }
 
 type Modo = null | 'renovar' | 'corrigir'
+
+const OPCOES_MOTIVO = (Object.entries(ROTULO_MOTIVO) as [Motivo, string][]).map(([valor, rotulo]) => ({ valor, rotulo }))
 
 export default function SecaoTreino({ alunoId, treinos, avisoDias, podeEditar, aoMudar }: Props) {
   const [modo, setModo] = useState<Modo>(null)
@@ -175,13 +178,7 @@ function Justificativa({ treino, podeJustificar, aoMudar }: { treino: TreinoComp
   return (
     <form onSubmit={enviar} className="cartao pilha justificativa">
       <strong>Treino vencido. Não conseguiu renovar? Justifique.</strong>
-      <label className="campo">
-        <span>Motivo</span>
-        <select value={motivo} onChange={(e) => setMotivo(e.target.value as Motivo | '')}>
-          <option value="">Selecione…</option>
-          {Object.entries(ROTULO_MOTIVO).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-        </select>
-      </label>
+      <Escolha<Motivo> rotulo="Motivo" valor={motivo} aoMudar={setMotivo} opcoes={OPCOES_MOTIVO} />
       {motivo === 'nao_encontrei_aluno' && (
         <p className="aviso-sensivel">O sistema confere a catraca: se o aluno entrou na academia depois do vencimento, a justificativa vai como contestada para o gerente.</p>
       )}

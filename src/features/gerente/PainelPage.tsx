@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import Anel from '../../components/Anel'
 import Carregando from '../../components/Carregando'
+import EstadoErro from '../../components/EstadoErro'
+import EstadoVazio from '../../components/EstadoVazio'
 import { descreverVencimento, formatarDiaExtenso } from '../../lib/datas'
 import { abrirAluno, ordem } from '../../lib/efeitos'
 import { useCarregar } from '../../lib/useCarregar'
@@ -30,7 +32,7 @@ export default function PainelPage() {
     }
   }, [painel.dados])
 
-  if (painel.erro) return <p className="erro" role="alert">{painel.erro}</p>
+  if (painel.erro) return <EstadoErro titulo="Não deu para carregar o painel" mensagem={painel.erro} aoTentar={painel.recarregar} />
   if (!painel.dados || !calculo) return <Carregando texto="Carregando painel…" />
 
   const { pendencias: p, carga, personais, nomes } = calculo
@@ -55,7 +57,7 @@ export default function PainelPage() {
       </header>
 
       <section className="fila" aria-label="Pendências">
-        {grupos.length === 0 && <p className="vazio">Nada pendente. Todos os alunos estão em dia.</p>}
+        {grupos.length === 0 && <EstadoVazio comemoracao titulo="Tudo em dia" texto="Nada pendente. Todos os alunos estão com treino e anamnese em dia." />}
         {grupos.map((g, gi) => (
           <section key={g.id} id={g.id} className="fila-grupo" style={ordem(gi, '--g')} aria-labelledby={`titulo-${g.id}`}>
             <h2 id={`titulo-${g.id}`}>

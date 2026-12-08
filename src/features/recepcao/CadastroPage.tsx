@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Campo from '../../components/Campo'
+import Carregando from '../../components/Carregando'
+import Escolha from '../../components/Escolha'
+import EstadoErro from '../../components/EstadoErro'
+import Marcar from '../../components/Marcar'
 import { formatarDataHora } from '../../lib/datas'
 import { mensagemDeErro } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
@@ -23,6 +27,15 @@ interface Resultado {
   personalNome: string | null
 }
 
+type Objetivo = Exclude<FormCadastro['objetivo'], ''>
+type Experiencia = FormCadastro['experiencia']
+const OPCOES_OBJETIVO = (Object.entries(OBJETIVOS) as [Objetivo, string][]).map(([valor, rotulo]) => ({ valor, rotulo }))
+// Experiência é opcional: "Não informado" ('') deixa desfazer a escolha, como o "Selecione…" do antigo select nativo.
+const OPCOES_EXPERIENCIA: { valor: Experiencia; rotulo: string }[] = [
+  { valor: '', rotulo: 'Não informado' },
+  ...(Object.entries(EXPERIENCIAS) as [Exclude<Experiencia, ''>, string][]).map(([valor, rotulo]) => ({ valor, rotulo })),
+]
+
 const SELECT_RECENTE = 'id, nome, codigo_externo, criado_em, personal:usuario!aluno_personal_id_academia_id_fkey(nome)'
 
 export default function CadastroPage() {
@@ -33,6 +46,9 @@ export default function CadastroPage() {
   const [enviando, setEnviando] = useState(false)
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [versaoTermo, setVersaoTermo] = useState<string | null>(null)
+  // Sem o termo não dá para cadastrar: o erro aparece no lugar do termo, com "Tentar de novo".
+  const [erroTermo, setErroTermo] = useState<string | null>(null)
+  const [tentativaTermo, setTentativaTermo] = useState(0)
   const [recentes, setRecentes] = useState<AlunoRecente[]>([])
   const [atualizacao, setAtualizacao] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
@@ -43,13 +59,18 @@ export default function CadastroPage() {
     supabase.from('academia').select('versao_termo_atual').eq('id', usuario.academiaId).single()
       .then(({ data, error }) => {
         if (cancelado) return
-        if (error) setErroGeral(mensagemDeErro(error))
+        if (error) setErroTermo(mensagemDeErro(error))
         else setVersaoTermo(data.versao_termo_atual)
       })
     return () => {
       cancelado = true
     }
-  }, [usuario.academiaId])
+  }, [usuario.academiaId, tentativaTermo])
+
+  function tentarTermoDeNovo() {
+    setErroTermo(null)
+    setTentativaTermo((n) => n + 1)
+  }
 
   // Últimos cadastros (recarrega depois de cada cadastro).
   useEffect(() => {
@@ -148,28 +169,17 @@ export default function CadastroPage() {
               Dado de saúde: depois de salvo, só o personal responsável e a gerência conseguem ver.
             </p>
             <div className="grade-campos">
-              <Campo rotulo="Objetivo" erro={erros.objetivo}>
-                <select value={form.objetivo} onChange={(e) => alterar('objetivo', e.target.value as FormCadastro['objetivo'])}>
-                  <option value="">Selecione…</option>
-                  {Object.entries(OBJETIVOS).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-                </select>
-              </Campo>
-              <Campo rotulo="Experiência com musculação" opcional>
-                <select value={form.experiencia} onChange={(e) => alterar('experiencia', e.target.value as FormCadastro['experiencia'])}>
-                  <option value="">Selecione…</option>
-                  {Object.entries(EXPERIENCIAS).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
-                </select>
-              </Campo>
+              <Escolha rotulo="Objetivo" erro={erros.objetivo} valor={form.objetivo} opcoes={OPCOES_OBJETIVO}
+                aoMudar={(v) => alterar('objetivo', v)} />
+              <Escolha rotulo="Experiência com musculação" opcional valor={form.experiencia} opcoes={OPCOES_EXPERIENCIA}
+                aoMudar={(v) => alterar('experiencia', v)} />
             </div>
 
             <div className="campo">
               <span id="rotulo-condicoes">Condições de saúde informadas <span className="texto-suave">(opcional)</span></span>
               <div className="opcoes" role="group" aria-labelledby="rotulo-condicoes">
                 {(Object.entries(CONDICOES) as [Condicao, string][]).map(([v, r]) => (
-                  <label key={v} className="opcao">
-                    <input type="checkbox" checked={form.condicoes.includes(v)} onChange={() => alternarCondicao(v)} />
-                    {r}
-                  </label>
+                  <Marcar key={v} marcado={form.condicoes.includes(v)} aoMudar={() => alternarCondicao(v)}>{r}</Marcar>
                 ))}
               </div>
             </div>
@@ -191,18 +201,18 @@ export default function CadastroPage() {
             {textoTermo ? (
               <>
                 <p className="termo" tabIndex={0}>{textoTermo}</p>
-                <label className="opcao">
-                  <input type="checkbox" checked={form.aceitouTermo}
-                    aria-invalid={erros.aceitouTermo ? true : undefined}
-                    onChange={(e) => alterar('aceitouTermo', e.target.checked)} />
+                <Marcar marcado={form.aceitouTermo} aoMudar={(v) => alterar('aceitouTermo', v)}
+                  invalido={Boolean(erros.aceitouTermo)} descritoPor={erros.aceitouTermo ? 'erro-aceite' : undefined}>
                   O aluno leu e aceitou o termo (versão {versaoTermo})
-                </label>
-                {erros.aceitouTermo && <span className="campo-erro">{erros.aceitouTermo}</span>}
+                </Marcar>
+                {erros.aceitouTermo && <span id="erro-aceite" className="campo-erro">{erros.aceitouTermo}</span>}
               </>
             ) : versaoTermo ? (
               <p className="erro">O termo "{versaoTermo}" não tem texto cadastrado. Fale com o gerente.</p>
+            ) : erroTermo ? (
+              <EstadoErro titulo="Não deu para carregar o termo" mensagem={erroTermo} aoTentar={tentarTermoDeNovo} />
             ) : (
-              <p className="texto-suave">Carregando termo…</p>
+              <Carregando texto="Carregando termo…" />
             )}
           </fieldset>
 
