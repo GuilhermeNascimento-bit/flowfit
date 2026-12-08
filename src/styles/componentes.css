@@ -283,9 +283,60 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 }
 
 /* Login -------------------------------------------------------------------- */
-.tela-login { min-height: 100dvh; display: grid; justify-items: center; padding: 12vh var(--espaco-3) var(--espaco-5); }
-.login { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: var(--espaco-4); }
-.login h1 { margin-top: var(--espaco-3); }
+/* Login. Celular: vitrine curta em cima, formulário embaixo. Desktop: vitrine à esquerda, login à direita. */
+.tela-login {
+  min-height: 100dvh; display: grid; gap: var(--espaco-4);
+  padding: var(--espaco-5) var(--espaco-3); justify-items: center; align-content: start;
+}
+.login { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: var(--espaco-4); }
+.login h1 { margin-block: 0; }
+.login-sub { margin-top: calc(var(--espaco-3) * -1); }
+
+.login-vitrine { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: var(--espaco-3); }
+.vitrine-titulo {
+  margin: 0; font-family: var(--fonte-numeros); font-weight: 700; line-height: 1.02;
+  font-size: clamp(1.75rem, 4.2vw, 3.6rem); letter-spacing: -0.01em; text-wrap: balance; max-width: 15ch;
+}
+.vitrine-texto { margin: 0; color: var(--cor-texto-suave); font-size: 1.0625rem; max-width: 46ch; }
+.vitrine-garantias { display: none; list-style: none; margin: var(--espaco-4) 0 0; padding: 0; flex-direction: column; gap: var(--espaco-4); }
+.vitrine-garantias li { display: flex; align-items: center; gap: var(--espaco-3); }
+.vitrine-garantias .anel { flex: none; }
+.vitrine-garantias .anel-centro { font-family: var(--fonte-numeros); font-weight: 700; font-size: 1.05rem; }
+.vitrine-garantias div { display: flex; flex-direction: column; gap: 2px; }
+.vitrine-garantias strong { font-size: 1.0625rem; }
+.vitrine-garantias span { color: var(--cor-texto-suave); max-width: 44ch; }
+
+@media (min-width: 960px) {
+  .tela-login {
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 34vw);
+    gap: 0; padding: 0; align-content: stretch; justify-items: stretch;
+  }
+  .login-vitrine {
+    max-width: none; justify-content: center; gap: var(--espaco-4);
+    padding: var(--espaco-5) clamp(40px, 7vw, 120px);
+  }
+  .vitrine-garantias {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espaco-4);
+    margin-top: var(--espaco-4);
+  }
+  .vitrine-titulo { font-size: clamp(3rem, 4.4vw, 4.75rem); max-width: 22ch; }
+  .vitrine-titulo span { display: block; }
+  .vitrine-texto { font-size: 1.375rem; max-width: 46ch; }
+  .vitrine-garantias li { flex-direction: column; align-items: flex-start; gap: var(--espaco-3); }
+  .vitrine-garantias strong { font-size: 1.375rem; }
+  .vitrine-garantias span { font-size: 1.0625rem; max-width: none; }
+  .vitrine-garantias .anel-centro { font-size: 1.5rem; }
+  .tela-login .login { font-size: 1.125rem; }
+  .tela-login .login h1 { font-size: 2.75rem; }
+  .tela-login .login > * { max-width: 440px; }
+  .tela-login .login .campo input { min-height: 52px; font-size: 1.0625rem; }
+  .tela-login .login .botao.primario { min-height: 52px; font-size: 1.125rem; }
+  .tela-login .login {
+    max-width: none; justify-content: center; border-radius: 0; border-width: 0 0 0 1px;
+    padding: var(--espaco-5) clamp(32px, 4vw, 64px);
+  }
+  .tela-login .login > * { width: 100%; margin-inline: auto; }
+}
 
 .demo { display: flex; flex-direction: column; gap: 10px; padding-top: var(--espaco-4); border-top: 1px solid var(--cor-borda); }
 .demo h2 { font-size: 0.9375rem; }

@@ -106,8 +106,7 @@
 .linhas-alunos li + li,
 .contas-demo li + li { border-top-color: color-mix(in srgb, var(--cor-borda) 70%, transparent); }
 
-/* Login: vira um painel de vidro no meio do cenário. */
-.tela-login { align-items: start; padding-top: 7vh; }
+/* Login: vitrine à esquerda, painel de vidro com o formulário à direita. */
 .login { padding: var(--espaco-5) var(--espaco-4); border-radius: 16px; box-shadow: var(--vidro-reflexo), 0 0 0 1px var(--vidro-contorno), var(--sombra-3d-alta); }
 .login .contas-demo { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; background: var(--vidro-forte); }
 @media (max-width: 480px) {

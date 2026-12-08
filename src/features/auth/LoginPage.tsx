@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import Anel from '../../components/Anel'
+import type { Tom } from '../../components/Etiqueta'
 import Carregando from '../../components/Carregando'
 import Marca from '../../components/Marca'
 import { ordem } from '../../lib/efeitos'
@@ -15,6 +17,13 @@ const CONTAS_DEMO = [
 ]
 const SENHA_DEMO = 'senha123'
 const MODO_DEMO = import.meta.env.VITE_MODO_DEMO === 'true'
+
+// O que o Flowfit garante, nos mesmos anéis que o personal e o gerente veem no dia a dia.
+const GARANTIAS: { titulo: string; texto: string; tom: Tom; fracao: number; centro: string }[] = [
+  { titulo: 'Anamnese no prazo', texto: 'Todo aluno novo chega com personal definido e 7 dias para a avaliação.', tom: 'sucesso', fracao: 0.3, centro: '7d' },
+  { titulo: 'Treino nunca vence calado', texto: 'Personal, aluno e gerente são avisados antes do fim do ciclo.', tom: 'alerta', fracao: 0.93, centro: '58' },
+  { titulo: 'Justificativa conferida', texto: '"Não encontrei o aluno" é cruzado com as entradas da catraca.', tom: 'perigo', fracao: 1, centro: '!' },
+]
 
 export default function LoginPage() {
   const { estado, entrar } = useSessao()
@@ -49,9 +58,30 @@ export default function LoginPage() {
 
   return (
     <main className="tela-login">
-      <div className="login inclina">
-        <div style={ordem(0)}><Marca tamanho={28} /></div>
+      <section className="login-vitrine" aria-label="Sobre o Flowfit">
+        <div style={ordem(0)}><Marca tamanho={40} /></div>
+        <p className="vitrine-titulo" style={ordem(1)}>
+          <span>A venda é só o começo.</span> <span>O cuidado com o aluno é o que faz ele ficar.</span>
+        </p>
+        <p className="vitrine-texto" style={ordem(2)}>
+          O controle da equipe de personal trainers da academia, ao lado do sistema de matrícula.
+        </p>
+        <ul className="vitrine-garantias">
+          {GARANTIAS.map((g, i) => (
+            <li key={g.titulo} style={ordem(3 + i)}>
+              <Anel fracao={g.fracao} tom={g.tom} tamanho={72} espessura={7}>{g.centro}</Anel>
+              <div>
+                <strong>{g.titulo}</strong>
+                <span>{g.texto}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="login">
         <h1 style={ordem(1)}>Entrar</h1>
+        <p className="texto-suave login-sub" style={ordem(1)}>Use o e-mail cadastrado pela gerência da academia.</p>
 
         <form onSubmit={aoEnviar} className="pilha" style={ordem(2)}>
           <label className="campo">
