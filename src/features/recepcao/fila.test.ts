@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buscarAlunos, cargaDisponiveis, filaRecepcao, type AlunoRecepcao } from './inicio'
+import { buscarAlunos, cargaDisponiveis, filaRecepcao, type AlunoRecepcao } from './fila'
 
 const agora = new Date('2026-12-08T15:00:00Z')
 const em = (dias: number) => new Date(agora.getTime() + dias * 86_400_000).toISOString()

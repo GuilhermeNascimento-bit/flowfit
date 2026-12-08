@@ -6,7 +6,8 @@ import { descreverQuando } from '../../lib/datas'
 import { useCarregar } from '../../lib/useCarregar'
 import { primeiroNome } from '../aluno/textos'
 import { useUsuario } from '../auth/sessao'
-import { buscarAlunos, carregarInicioRecepcao, filaRecepcao, type AlunoRecepcao, type ItemFila } from '../recepcao/inicio'
+import { buscarAlunos, filaRecepcao, type AlunoRecepcao, type ItemFila } from '../recepcao/fila'
+import { carregarInicioRecepcao } from '../recepcao/inicio'
 import { saudacao } from './textos'
 
 const MAX_ACHADOS = 6
