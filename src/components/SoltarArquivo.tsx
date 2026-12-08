@@ -17,6 +17,8 @@ interface Props {
  * Área de arrastar e soltar com botão "Escolher arquivo" (substitui o input file do navegador).
  * O input de verdade fica escondido só visualmente: recebe o Tab e abre o seletor com Enter/Espaço.
  */
+const TAMANHO_MAXIMO = 10 * 1024 * 1024
+
 export default function SoltarArquivo({ rotulo, extensoes = [], aceita, aoEscolher, nomeArquivo, dica, desabilitado = false }: Props) {
   const id = useId()
   const [arrastando, setArrastando] = useState(false)
@@ -29,6 +31,11 @@ export default function SoltarArquivo({ rotulo, extensoes = [], aceita, aoEscolh
     const nome = arquivo.name.toLowerCase()
     if (extensoes.length > 0 && !extensoes.some((ext) => nome.endsWith(ext.toLowerCase()))) {
       setAviso(`Esse arquivo não é ${extensoes.join(' ou ')}. Escolha outro.`)
+      return
+    }
+    // Ler um arquivo enorme na memória trava a aba antes de qualquer validação.
+    if (arquivo.size > TAMANHO_MAXIMO) {
+      setAviso('Arquivo grande demais (máximo de 10 MB). Divida em partes.')
       return
     }
     setAviso(null)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { adaptadorCsv } from '../../adapters/catraca/csv'
 import type { LeituraCatraca } from '../../adapters/catraca/tipos'
 import SoltarArquivo from '../../components/SoltarArquivo'
@@ -13,6 +13,8 @@ export default function CatracaPage() {
   const [resumo, setResumo] = useState<ResumoImportacao | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [importando, setImportando] = useState(false)
+  // Escolheu outro arquivo antes do anterior terminar de ler: o resultado antigo é descartado.
+  const escolha = useRef(0)
 
   // O SoltarArquivo já limpa o input (escolher o mesmo arquivo de novo funciona) e só chama com arquivo.
   async function escolher(f: File) {
@@ -20,11 +22,15 @@ export default function CatracaPage() {
     setResumo(null)
     setLeitura(null)
     setArquivo(f.name)
+    const minha = ++escolha.current
     try {
-      const r = adaptadorCsv.ler(await f.text())
+      const texto = await f.text()
+      if (minha !== escolha.current) return
+      const r = adaptadorCsv.ler(texto)
       if (r.linhas.length > LIMITE) throw new Error(`Arquivo com ${r.linhas.length} linhas; o máximo é ${LIMITE}. Divida em partes.`)
       setLeitura(r)
     } catch (err) {
+      if (minha !== escolha.current) return
       // Erros do adaptador já vêm em português e sem detalhe técnico.
       setErro(err instanceof Error ? err.message : mensagemDeErro(err))
     }

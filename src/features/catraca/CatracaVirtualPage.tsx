@@ -72,6 +72,7 @@ export default function CatracaVirtualPage() {
   const [agora, setAgora] = useState(() => Date.now())
   const [erro, setErro] = useState<string | null>(null)
   const [passando, setPassando] = useState(false)
+  const passandoRef = useRef(false)
   const passagens = useCarregar(carregarPassagens, 'passagens')
 
   // Lê rostos só quando a catraca está livre: com alguém liberado, espera a passagem.
@@ -136,7 +137,9 @@ export default function CatracaVirtualPage() {
   }, [fase])
 
   const passar = useCallback(async () => {
-    if (fase.tipo !== 'liberado' || passando) return
+    // Ref, não state: Espaço e clique no mesmo instante enxergariam o mesmo `passando` antigo.
+    if (fase.tipo !== 'liberado' || passandoRef.current) return
+    passandoRef.current = true
     setPassando(true)
     try {
       const { data, error } = await supabase.rpc('confirmar_passagem', { p_liberacao_id: fase.liberacaoId })
@@ -155,9 +158,10 @@ export default function CatracaVirtualPage() {
     } catch (e) {
       setErro(mensagemDeErro(e))
     } finally {
+      passandoRef.current = false
       setPassando(false)
     }
-  }, [fase, passando, recarregarPassagens])
+  }, [fase, recarregarPassagens])
 
   // Barra de espaço = girar a catraca (atalho para a apresentação).
   useEffect(() => {
