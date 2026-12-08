@@ -2,6 +2,7 @@
 
 -- 1) Link do aluno: acrescenta SÓ o nome do personal (card "Seu personal").
 --    Nada de id, contato ou anamnese. O resto da resposta fica igual.
+--    Personal desligado (inativo) não aparece: o nome vem nulo e a tela mostra "Personal a definir".
 create or replace function public.treino_por_token(p_token text)
 returns jsonb
 language plpgsql stable security definer
@@ -13,7 +14,7 @@ declare
   v_personal_nome text;
 begin
   select * into v_treino from public.treino where aluno_id = v_aluno.id and ativo;
-  select u.nome into v_personal_nome from public.usuario u where u.id = v_aluno.personal_id;
+  select u.nome into v_personal_nome from public.usuario u where u.id = v_aluno.personal_id and u.ativo;
 
   return jsonb_build_object(
     'aluno_nome', v_aluno.nome,

@@ -21,6 +21,16 @@ describe('link do aluno: nome do personal', () => {
     expect(texto).not.toContain(personal)
     expect(texto).not.toContain('hernia')
   })
+
+  it('personal desligado (inativo) não aparece no link', async () => {
+    const c = await cenario(1)
+    const aluno = await cadastrar(c.recepcao, 'v2')
+    const personal = (await personalDo(aluno))!
+    const token = await rpc<string>(c.gerente, 'gerar_token_aluno', { p_aluno_id: aluno })
+    await admin('update public.usuario set ativo = false where id = $1', [personal])
+    const r = await rpc<Record<string, unknown>>(null, 'treino_por_token', { p_token: token })
+    expect(r.personal_nome).toBeNull()
+  })
 })
 
 describe('ultimos_acessos', () => {
@@ -46,11 +56,23 @@ describe('ultimos_acessos', () => {
     await expect(como(c.personal[0]!, SQL)).rejects.toThrow('sem_permissao')
     await expect(como(null, SQL)).rejects.toThrow(/permission denied/)
 
+    // Aluno da outra academia não aparece para esta recepção, e vice-versa.
     const outra = await criarAcademia()
     const recepcaoOutra = await criarUsuario(outra, 'recepcao')
     await criarUsuario(outra, 'personal')
-    await cadastrar(c.recepcao, 'iso1')
-    const daOutra = await como(recepcaoOutra, SQL)
-    expect(daOutra).toEqual([])
+    const deFora = await cadastrar(recepcaoOutra, 'iso-fora')
+    const daqui = await cadastrar(c.recepcao, 'iso1')
+    const ids = async (quem: string) => (await como<{ aluno_id: string }>(quem, SQL)).map((l) => l.aluno_id)
+    expect(await ids(c.recepcao)).toEqual([daqui])
+    expect(await ids(recepcaoOutra)).toEqual([deFora])
+  })
+
+  it('aluno inativo some do resultado', async () => {
+    const c = await cenario(1)
+    const ativo = await cadastrar(c.recepcao, 'in1')
+    const inativo = await cadastrar(c.recepcao, 'in2')
+    await admin(`update public.aluno set status = 'inativo' where id = $1`, [inativo])
+    const linhas = await como<{ aluno_id: string }>(c.gerente, SQL)
+    expect(linhas.map((l) => l.aluno_id)).toEqual([ativo])
   })
 })

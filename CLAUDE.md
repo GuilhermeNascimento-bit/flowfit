@@ -58,6 +58,7 @@ academia (com regras configuráveis), usuario (perfil, academia, disponível), a
 - Anamnese: recepção só insere; leitura apenas pelo personal responsável e pelo gerente da academia.
 - Consentimento do aluno obrigatório no cadastro (data + versão do termo).
 - Isolamento por academia: um usuário nunca vê dados de outra academia.
+- Catraca: a tabela `acesso` é só do gerente. A recepção vê apenas o ÚLTIMO acesso de cada aluno ativo (RPC `ultimos_acessos`), para ligar para quem sumiu; nunca o histórico. Decisão registrada em 08/12/2026.
 - Token do link do aluno: aleatório, longo, revogável; dá acesso só ao treino daquele aluno, nunca à anamnese.
 - Nunca commitar chaves. Usar `.env.local` + `.env.example`.
 
