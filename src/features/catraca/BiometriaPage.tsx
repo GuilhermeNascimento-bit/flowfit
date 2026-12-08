@@ -122,6 +122,7 @@ function PainelRosto({ aluno, aoMudar }: { aluno: AlunoBio; aoMudar(): void }) {
       }
       const { error } = await supabase.rpc('cadastrar_face', {
         p_aluno_id: aluno.id, p_vetor: mediaVetores(leituras), p_consentimento_versao: TERMO_BIOMETRIA.versao,
+        p_aceitou: aceitou, // o servidor confere o aceite e a versão vigente do termo
       })
       if (error) throw error
       setMensagem(`Rosto de ${aluno.nome} cadastrado. Já dá para testar na catraca virtual.`)

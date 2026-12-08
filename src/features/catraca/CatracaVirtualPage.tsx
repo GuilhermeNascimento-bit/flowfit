@@ -19,10 +19,13 @@ type Fase =
   | { tipo: 'liberado'; liberacaoId: string; nome: string; codigo: string; prazoMs: number; ate: number; ultimaEntrada: string | null }
   | { tipo: 'entrou'; nome: string; codigo: string; dataHora: string }
   | { tipo: 'expirou'; nome: string }
+  | { tipo: 'ja_entrou'; nome: string; codigo: string; dataHora: string }
   | { tipo: 'negado' }
 
 interface RespostaIdentificar {
   reconhecido: boolean
+  /** Entrou há menos de 2 min: o banco não libera de novo. */
+  ja_entrou?: boolean
   nome?: string
   codigo?: string
   liberacao_id?: string
@@ -90,6 +93,10 @@ export default function CatracaVirtualPage() {
         if (error) throw error
         const r = data as unknown as RespostaIdentificar
         setErro(null)
+        if (r.reconhecido && r.ja_entrou) {
+          setFase({ tipo: 'ja_entrou', nome: r.nome ?? '', codigo: r.codigo ?? '', dataHora: r.ultima_entrada ?? '' })
+          return
+        }
         if (!r.reconhecido || !r.liberacao_id) {
           setFase({ tipo: 'negado' })
           return
@@ -123,7 +130,7 @@ export default function CatracaVirtualPage() {
 
   // Avisos passageiros voltam sozinhos para "aguardando".
   useEffect(() => {
-    if (fase.tipo !== 'entrou' && fase.tipo !== 'expirou' && fase.tipo !== 'negado') return
+    if (fase.tipo !== 'entrou' && fase.tipo !== 'expirou' && fase.tipo !== 'negado' && fase.tipo !== 'ja_entrou') return
     const t = setTimeout(() => setFase({ tipo: 'aguardando' }), TEMPO_AVISO)
     return () => clearTimeout(t)
   }, [fase])
@@ -277,6 +284,17 @@ function PainelFase({ fase, ligada, restante, passando, aoPassar }: {
           <strong>Não passou a tempo</strong>
           <span className="catraca-nome">{fase.nome}</span>
           <span className="texto-suave">A entrada não foi registrada. Coloque o rosto de novo.</span>
+        </>
+      )
+    case 'ja_entrou':
+      return (
+        <>
+          <span className="catraca-icone" aria-hidden="true">✓</span>
+          <strong>Entrada já registrada</strong>
+          <span className="catraca-nome">{fase.nome}</span>
+          <span className="texto-suave">
+            cód. {fase.codigo}{fase.dataHora && <> · entrou às <span className="numero">{formatarHora(fase.dataHora)}</span></>}
+          </span>
         </>
       )
     case 'negado':
