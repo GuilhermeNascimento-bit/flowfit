@@ -182,20 +182,31 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
   cursor: pointer;
   transition: background-color 120ms, border-color 120ms, color 120ms;
 }
-.botao:disabled { opacity: 0.55; cursor: not-allowed; }
 .botao.primario { background: var(--cor-primaria); color: var(--cor-primaria-texto); }
 .botao.primario:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-primaria) 88%, var(--cor-texto)); }
 .botao.secundario { background: var(--cor-superficie); color: var(--cor-texto); border-color: var(--cor-borda); }
 .botao.secundario:hover:not(:disabled) { border-color: var(--cor-texto-suave); }
-.botao.perigo { background: var(--anilha-vermelha); color: #fff; }
+.botao.perigo { background: var(--cor-perigo-fundo); color: #fff; }
+.botao.perigo:hover:not(:disabled) { background: var(--cor-perigo-fundo-hover); }
 .botao.fantasma { background: transparent; color: var(--cor-texto-suave); min-height: 36px; padding: 0 10px; }
 .botao.fantasma:hover:not(:disabled) { color: var(--cor-texto); background: var(--cor-superficie-2); }
+/* Desabilitado: superfície apagada e texto suave (legível), não só transparência. Vem depois das variantes para vencer. */
+.botao:disabled,
+.botao:is(.primario, .secundario, .perigo):disabled {
+  cursor: not-allowed;
+  background: var(--cor-superficie-2);
+  color: var(--cor-texto-suave);
+  border-color: var(--cor-borda);
+  box-shadow: none;
+}
+.botao.fantasma:disabled { background: transparent; border-color: transparent; }
 .botao-icone { display: inline-grid; place-items: center; width: 36px; padding: 0; }
 /* Em tela de toque, até os botões discretos têm 44px. */
 @media (pointer: coarse) {
   .botao.fantasma { min-height: 44px; }
   .botao-icone { width: 44px; }
 }
+/* Alvos de toque de 44px também nos controles pequenos (regras no fim do arquivo, para vencer a ordem). */
 
 .grade-botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--espaco-2); }
 
@@ -371,20 +382,6 @@ a { color: var(--cor-destaque); text-underline-offset: 2px; }
 .grade-campos { display: grid; gap: var(--espaco-3); grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 
 .opcoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
-.opcao {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--cor-borda-campo);
-  border-radius: 8px;
-  background: var(--cor-superficie);
-  font-weight: 400;
-  cursor: pointer;
-}
-.opcao:has(input:checked) { border-color: var(--anilha-azul); background: color-mix(in srgb, var(--anilha-azul) 8%, var(--cor-superficie)); }
-.opcao input { width: 18px; height: 18px; accent-color: var(--anilha-azul); }
 
 .aviso-sensivel {
   margin: 0;
@@ -592,3 +589,350 @@ a.botao { display: inline-flex; align-items: center; text-decoration: none; }
 .resumo-importacao dd { margin: 0; font-family: var(--fonte-numeros); font-size: 1.75rem; font-weight: 700; }
 code { font-size: 0.875em; background: var(--cor-superficie-2); padding: 0 4px; border-radius: 4px; }
 .rodape-aluno { text-align: center; margin-top: var(--espaco-3); }
+
+/* ==========================================================================================
+ * Controles próprios: nada de select, checkbox, radio, number ou file do navegador.
+ * Estado final é o padrão; animações só partem dele ("from"), então "reduzir movimento"
+ * (tema.css desliga tudo) nunca esconde nada.
+ * ========================================================================================== */
+.campo-rotulo { cursor: default; }
+
+/* Escolha (lista) ---------------------------------------------------------------------------- */
+.escolha-ancora { position: relative; }
+.escolha-botao {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) 10px var(--espaco-2) 12px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 8px;
+  background: var(--vidro-forte);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cor-texto);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms, box-shadow 160ms;
+}
+.escolha-botao:hover:not(:disabled) { border-color: var(--cor-texto-suave); }
+.escolha-botao:focus-visible,
+.escolha.aberta .escolha-botao {
+  outline: 2px solid transparent; /* aparece no modo de alto contraste */
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-marca) 25%, transparent);
+}
+.escolha-botao[aria-invalid='true'] { border-color: var(--anilha-vermelha); }
+.escolha-botao:disabled { cursor: not-allowed; background: var(--cor-superficie-2); color: var(--cor-texto-suave); }
+.escolha-valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.escolha-placeholder { color: var(--cor-texto-suave); }
+.escolha-seta { flex-shrink: 0; color: var(--cor-texto-suave); transition: transform 280ms var(--mola), color 150ms; }
+.escolha.aberta .escolha-seta { transform: rotate(180deg); color: var(--cor-destaque); }
+
+.escolha-lista {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: min(296px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid var(--vidro-borda);
+  background: var(--vidro-forte);
+  box-shadow: var(--vidro-reflexo), 0 0 0 1px var(--vidro-contorno), var(--sombra-3d-alta);
+  backdrop-filter: blur(var(--vidro-desfoque)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--vidro-desfoque)) saturate(1.5);
+  transform-origin: top center;
+  animation: escolha-abrir 220ms var(--saida) both;
+}
+.escolha.acima .escolha-lista { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; --desce: 6px; }
+.escolha-lista:focus { outline: none; }
+@keyframes escolha-abrir { from { opacity: 0; transform: translateY(var(--desce, -6px)) scale(0.97); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .escolha-lista { background: var(--cor-superficie); }
+}
+
+.escolha-opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 120ms, padding-left 220ms var(--mola);
+  animation: escolha-opcao 260ms var(--saida) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+@keyframes escolha-opcao { from { opacity: 0; transform: translateY(-3px); } }
+.escolha-opcao.ativa { background: color-mix(in srgb, var(--cor-marca) 11%, transparent); padding-left: 14px; }
+/* Teclado: a opção destacada ganha contorno (o foco real está na lista). */
+.escolha-lista:focus-visible .escolha-opcao.ativa { box-shadow: inset 0 0 0 2px var(--cor-destaque); }
+.escolha-opcao[aria-selected='true'] { font-weight: 600; color: var(--cor-destaque); }
+.escolha-check { flex-shrink: 0; opacity: 0; transform: scale(0.4); transition: opacity 150ms, transform 280ms var(--mola); }
+.escolha-opcao[aria-selected='true'] .escolha-check { opacity: 1; transform: scale(1); }
+
+/* Lista aberta fica por cima dos cartões vizinhos (cada cartão é um contexto de empilhamento). */
+.cartao:has(.escolha.aberta),
+.linha-form:has(.escolha.aberta) { z-index: 30; }
+
+/* Segmentado (sim / não, opções curtas) -------------------------------------------------------- */
+.segmentado {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--vidro-borda);
+  background: var(--vidro);
+  box-shadow: 0 0 0 1px var(--vidro-contorno);
+}
+.segmento {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  transition: background-color 200ms, color 160ms, box-shadow 220ms, transform 200ms var(--mola);
+}
+.segmento:hover:not(:disabled):not([aria-checked='true']) { color: var(--cor-texto); background: color-mix(in srgb, var(--cor-marca) 9%, transparent); }
+.segmento:active:not(:disabled) { transform: scale(0.95); }
+/* Mesmo visual do botão de divisão ativo (A, B, C): brasa cheia com sombra. */
+.segmento[aria-checked='true'] {
+  background: var(--cor-marca);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--cor-marca) 90%, transparent);
+  animation: segmento-marcar 340ms var(--mola);
+}
+@keyframes segmento-marcar { from { transform: scale(0.9); } }
+.segmento:disabled { cursor: not-allowed; color: var(--cor-texto-suave); }
+.segmento[aria-checked='true']:disabled { background: var(--cor-superficie-2); box-shadow: none; }
+
+/* Marcar (caixa de seleção) -------------------------------------------------------------------- */
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 10px;
+  background: var(--vidro-forte);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms, background-color 160ms, transform 180ms var(--mola);
+}
+.marcar:hover:not(:disabled) { border-color: var(--cor-texto-suave); }
+.marcar:active:not(:disabled) { transform: scale(0.98); }
+.marcar[aria-checked='true'] { border-color: var(--cor-marca); background: color-mix(in srgb, var(--cor-marca) 9%, var(--vidro-forte)); }
+.marcar[aria-invalid='true'] { border-color: var(--anilha-vermelha); }
+.marcar:disabled { cursor: not-allowed; color: var(--cor-texto-suave); background: var(--cor-superficie-2); }
+.marcar-caixa {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 2px solid var(--cor-borda-campo);
+  background: var(--cor-superficie);
+  color: #fff;
+  transition: background-color 160ms, border-color 160ms;
+}
+.marcar-caixa svg { display: block; transform: scale(0); transition: transform 300ms var(--mola); }
+.marcar-caixa path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 260ms var(--saida) 70ms; }
+.marcar[aria-checked='true'] .marcar-caixa { background: var(--cor-marca); border-color: var(--cor-marca); }
+.marcar[aria-checked='true'] .marcar-caixa svg { transform: scale(1); }
+.marcar[aria-checked='true'] .marcar-caixa path { stroke-dashoffset: 0; }
+.marcar-rotulo { min-width: 0; }
+
+/* Campo de número com − e + ------------------------------------------------------------------- */
+.numero-campo {
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 8px;
+  background: var(--vidro-forte);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.numero-campo:focus-within {
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-marca) 25%, transparent);
+}
+.numero-campo[data-invalido] { border-color: var(--anilha-vermelha); }
+.numero-campo.desabilitado { background: var(--cor-superficie-2); }
+.campo .numero-campo input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  text-align: center;
+  font-family: var(--fonte-numeros);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.campo .numero-campo input:focus { outline: none; box-shadow: none; }
+.numero-unidade { align-self: center; padding-right: 6px; font-size: 0.875rem; font-weight: 400; color: var(--cor-texto-suave); }
+.numero-botao {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+.numero-botao:first-child { border-right: 1px solid var(--cor-borda); }
+.numero-botao:last-child { border-left: 1px solid var(--cor-borda); }
+.numero-botao svg { transition: transform 220ms var(--mola); }
+.numero-botao:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-marca) 10%, transparent); color: var(--cor-destaque); }
+.numero-botao:active:not(:disabled) svg { transform: scale(0.75); }
+.numero-botao:focus-visible { outline-offset: -3px; }
+.numero-botao:disabled { cursor: not-allowed; color: var(--cor-texto-suave); }
+
+/* Soltar arquivo ------------------------------------------------------------------------------ */
+.soltar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: var(--espaco-4) var(--espaco-3);
+  border: 2px dashed var(--cor-borda-campo);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-superficie-2) 60%, transparent);
+  color: var(--cor-texto);
+  font-weight: 400;
+  text-align: center;
+  transition: border-color 160ms, background-color 160ms, transform 260ms var(--mola);
+}
+.soltar-icone { color: var(--cor-texto-suave); transition: transform 320ms var(--mola), color 160ms; }
+.soltar-texto { margin: 0; overflow-wrap: anywhere; }
+.soltar-botao { display: inline-flex; align-items: center; }
+/* O input fica escondido só visualmente; o foco dele aparece no botão visível. */
+.soltar-input:focus-visible + .soltar-botao { outline: 2px solid var(--cor-destaque); outline-offset: 2px; }
+.soltar.arrastando {
+  border-color: var(--cor-marca);
+  background: color-mix(in srgb, var(--cor-marca) 8%, transparent);
+  transform: scale(1.01);
+}
+.soltar.arrastando .soltar-icone { color: var(--cor-destaque); transform: translateY(-4px) scale(1.08); }
+/* Loop só enquanto o arquivo está sendo arrastado (é um "estou pronto", não decoração). */
+.soltar.arrastando .soltar-seta { animation: soltar-seta 650ms ease-in-out infinite alternate; }
+@keyframes soltar-seta { to { transform: translateY(-3px); } }
+.soltar.com-arquivo { border-style: solid; border-color: color-mix(in srgb, var(--anilha-verde) 55%, var(--cor-borda-campo)); }
+.soltar.com-arquivo .soltar-icone { color: var(--cor-sucesso); animation: surgir 0.45s var(--mola); }
+.soltar.desabilitado .soltar-botao { cursor: not-allowed; color: var(--cor-texto-suave); background: var(--cor-superficie-2); }
+
+/* Estados de erro e vazio ---------------------------------------------------------------------- */
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: var(--espaco-5) var(--espaco-4);
+  border-radius: var(--raio);
+  border: 1px dashed color-mix(in srgb, var(--cor-borda-campo) 60%, transparent);
+  background: color-mix(in srgb, var(--vidro) 70%, transparent);
+  text-align: center;
+  animation: estado-entrar 0.5s var(--saida) both;
+}
+@keyframes estado-entrar { from { opacity: 0; transform: translateY(8px); } }
+.estado-corpo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.estado-titulo { margin: 0; font-family: var(--fonte-numeros); font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+.estado-texto { margin: 0; max-width: 46ch; color: var(--cor-texto-suave); overflow-wrap: anywhere; }
+.estado .botao { margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 168px; }
+
+.estado-erro {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--anilha-vermelha) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--anilha-vermelha) 6%, var(--vidro));
+  box-shadow: var(--vidro-reflexo), var(--sombra-3d);
+}
+/* Anilha rachada: a racha "abre" e a anilha dá uma tremida (reaproveita o alarme do painel). */
+.estado-icone { color: var(--anilha-vermelha); animation: alarme 0.55s 0.45s both; }
+.estado-racha {
+  fill: none;
+  stroke: var(--cor-superficie);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 32;
+  animation: racha-abrir 0.5s var(--saida) 0.2s both;
+}
+@keyframes racha-abrir { from { stroke-dashoffset: 32; } }
+
+.estado-vazio .anel { opacity: 0.9; }
+.estado-vazio.comemoracao {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--anilha-verde) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--anilha-verde) 7%, var(--vidro));
+}
+.comemoracao .anel { filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--anilha-verde) 45%, transparent)); animation: estado-pulo 0.6s var(--mola) 0.15s both; }
+@keyframes estado-pulo { from { opacity: 0; transform: scale(0.6) rotate(-30deg); } }
+.estado-check { display: block; color: var(--cor-sucesso); }
+.estado-check path { stroke-dasharray: 22; animation: racha-abrir-check 0.5s var(--saida) 0.9s both; }
+@keyframes racha-abrir-check { from { stroke-dashoffset: 22; } }
+
+/* Confirmação em duas etapas (ex.: revogar link): a pergunta entra deslizando. */
+.confirmacao { animation: linha-entrar 0.35s var(--saida) both; }
+
+/* Toque: alvos de 44px em tudo que é pequeno no desktop. ------------------------------------- */
+@media (pointer: coarse) {
+  .botao.pequeno,
+  .historico summary,
+  html .pilula,
+  .nome-divisao,
+  .escolha-botao,
+  .escolha-opcao,
+  .segmento,
+  .marcar,
+  .soltar-botao { min-height: 44px; }
+  .historico summary { padding-block: 10px; } /* mantém o triângulo nativo do summary */
+  .numero-campo { min-height: 48px; }
+  .numero-botao { flex-basis: 48px; }
+}

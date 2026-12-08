@@ -82,8 +82,7 @@
 .campo select,
 .campo textarea,
 .busca,
-.link-gerado,
-.opcao {
+.link-gerado {
   background: var(--vidro-forte);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -115,13 +114,13 @@
 
 /* 3D: inclina em direção ao ponteiro ------------------------------------------------------ */
 .inclina,
-.cartao:not(:has(input, select, textarea)) {
+.cartao:not(:has(input, select, textarea, .escolha, .segmentado, .marcar)) {
   transform: perspective(1000px) rotateX(calc(var(--ry, 0) * -2.5deg)) rotateY(calc(var(--rx, 0) * 3deg));
   transition: transform 450ms var(--saida), box-shadow 300ms;
   transform-style: preserve-3d;
 }
 .inclina { transform: perspective(900px) rotateX(calc(var(--ry, 0) * -5deg)) rotateY(calc(var(--rx, 0) * 6deg)); }
-.cartao:not(:has(input, select, textarea)):hover,
+.cartao:not(:has(input, select, textarea, .escolha, .segmentado, .marcar)):hover,
 .inclina:hover { box-shadow: var(--vidro-reflexo), 0 0 0 1px var(--vidro-contorno), var(--sombra-3d-alta); }
 
 /* Reflexo que segue o ponteiro sobre o vidro. */

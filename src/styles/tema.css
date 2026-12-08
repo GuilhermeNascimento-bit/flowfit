@@ -32,6 +32,9 @@
   --anilha-azul: #2563c9;
   --anilha-trilho: #ece3e1;
   --cor-perigo: #b8211b;
+  /* Fundo do botão de perigo: texto branco por cima com ≥ 4,5:1 (6,4:1 aqui). */
+  --cor-perigo-fundo: #b8211b;
+  --cor-perigo-fundo-hover: #9c1b16;
   --cor-alerta: #8a5a00;
   --cor-sucesso: #1b7a44;
   --cor-info: #2158b3;
@@ -71,6 +74,9 @@
     --anilha-azul: #6ea8ff;
     --anilha-trilho: #33292a;
     --cor-perigo: #ff7b72;
+    /* A anilha vermelha do escuro (#ff5a4f) dá só 3:1 com branco; aqui 5,6:1. */
+    --cor-perigo-fundo: #c62a22;
+    --cor-perigo-fundo-hover: #ab231c;
     --cor-alerta: #f5c842;
     --cor-sucesso: #5fd39b;
     --cor-info: #8bb8ff;
@@ -100,6 +106,8 @@
   --anilha-azul: #6ea8ff;
   --anilha-trilho: #33292a;
   --cor-perigo: #ff7b72;
+  --cor-perigo-fundo: #c62a22;
+  --cor-perigo-fundo-hover: #ab231c;
   --cor-alerta: #f5c842;
   --cor-sucesso: #5fd39b;
   --cor-info: #8bb8ff;
